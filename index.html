@@ -1,0 +1,1391 @@
+
+```html
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareerFlow — Assistant personnel de recherche d’emploi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-[#F8F9FB] text-slate-900 antialiased">
+  <div id="root"></div>
+
+  <script>
+    const mkCheck = () => [
+      'CV sélectionné','CV adapté à l’offre','Lettre de motivation créée','E-mail préparé',
+      'Profil LinkedIn vérifié','Portfolio / lien projet ajouté','Diplômes disponibles',
+      'Références disponibles','Contact professionnel identifié','Lien officiel vérifié',
+      'Candidature envoyée','Relance programmée'
+    ].map((label, i) => ({ id: 'ck-' + i, label, done: false }));
+
+    const baseQ = (ov) => Object.assign({
+      currentStatus: 'Étudiant(e) en Master 2',
+      educationLevel: 'Bac+5 / Master',
+      degreeName: 'Master Marketing Digital & Stratégie',
+      school: 'EDHEC Business School',
+      studyField: 'Marketing Digital',
+      experienceYears: 1,
+      countryOfResidence: 'France',
+      workAuth: ['France', 'Union Européenne'],
+      availability: 'Disponible dès septembre 2027',
+      proSituation: 'Recherche de stage de fin d’études',
+      targetContracts: ['Stage'],
+      primaryRoles: ['Marketing Digital', 'Growth Marketing'],
+      secondaryRoles: ['Product Marketing', 'Brand Manager Junior'],
+      acceptedTitles: ['Digital Marketing Intern', 'Growth Intern'],
+      rejectedTitles: ['Téléprospecteur'],
+      responsibilityLevel: 'Stagiaire / Junior autonome',
+      desiredFunctions: ['Acquisition', 'SEO', 'Analytics'],
+      desiredSectors: ['Technologie / SaaS', 'E-commerce', 'Luxe & Retail'],
+      rejectedSectors: ['Tabac', 'Armement'],
+      prioritySectors: ['Technologie / SaaS', 'E-commerce'],
+      discoverSectors: ['CleanTech', 'FinTech'],
+      industryPref: 'Entreprise digitale internationale',
+      companyTypes: ['Entreprise internationale', 'Start-up', 'Grand groupe'],
+      companySize: '50 à 5000 salariés',
+      avoidedCompanies: [],
+      desiredCities: ['Paris', 'Londres'],
+      desiredCountries: ['France', 'Royaume-Uni'],
+      mobility: 'Internationale (Europe)',
+      remote: 'Hybride',
+      onsiteDays: 3,
+      intlMobility: true,
+      transportNote: 'Accès métro / rail < 45 min',
+      visaNote: 'Sponsoring requis hors UE (UK)',
+      startDate: '2027-09-01',
+      endDate: '2028-02-28',
+      minDur: 6,
+      maxDur: 6,
+      schedule: 'Temps plein',
+      immediate: false,
+      mandatoryDates: 'Début impératif septembre 2027',
+      minSalary: 1500,
+      currency: 'EUR',
+      negotiable: true,
+      salaryPriority: 'Moyenne',
+      unpaidOk: false,
+      languages: [{ lang: 'Français', level: 'Natif' }, { lang: 'Anglais', level: 'C1' }, { lang: 'Espagnol', level: 'B1' }],
+      reqLangs: ['Français', 'Anglais'],
+      intlEnv: true,
+      teamPref: 'Équipe',
+      culture: 'Collaborative, orientée données et apprentissage',
+      autonomy: 'Modéré',
+      supervision: 'Point hebdomadaire avec manager',
+      pace: 'Rapide',
+      priorities: ['Apprentissage','Possibilité d’embauche','International','Responsabilités','Télétravail','Équilibre de vie','Salaire','Impact','Réseau professionnel','Prestige','Stabilité']
+    }, ov);
+
+    window.CF_DATA = {
+      TONES: ['Formel', 'Direct', 'Chaleureux', 'International', 'Concis', 'Convaincant'],
+      THEMES: ['1. Situation','2. Objectif','3. Métiers','4. Secteurs','5. Entreprises','6. Localisation','7. Durée & dispo','8. Rémunération','9. Langues','10. Environnement','11. Priorités'],
+      CONTRACTS: ['Stage','Alternance','CDI','CDD','Freelance','VIE','Graduate programme','Mission temporaire','Projet entrepreneurial','Recherche d’associé','Candidature spontanée'],
+      COMP_TYPES: ['Start-up','PME','Grand groupe','Cabinet de conseil','Banque','ONG','Institution publique','Entreprise familiale','Entreprise technologique','Entreprise internationale'],
+      KANBAN: ['À étudier','CV à adapter','À préparer','Prête à envoyer','Envoyée','Relance prévue','Entretien','Test technique','Offre reçue','Refusée','Acceptée','Abandonnée'],
+      HIDE_REASONS: ['Trop éloignée','Salaire insuffisant','Secteur incorrect','Niveau inadapté','Offre expirée','Entreprise non pertinente','Autre'],
+      REPORT_REASONS: ['Offre expirée','Mauvaise information','Lien cassé','Entreprise incorrecte','Doublon','Salaire incorrect','Mauvaise localisation','Problème de candidature'],
+      DEFAULT_CHECKLIST: mkCheck,
+
+      PROFILES: [
+        {
+          id: 'p1', name: 'Camille Laurent', email: 'camille.laurent@exemple-etu.fr', initials: 'CL',
+          headline: 'Étudiante M2 Marketing Digital • Paris / Londres', completed: true, step: 11, q: baseQ({}),
+          cv: {
+            fileName: 'CV_Camille_Laurent_2027.pdf', format: 'PDF', sizeKb: 412, analyzedAt: '2026-12-08 10:15', confirmed: true,
+            location: 'Paris, France', seniority: 'Étudiante (1 an d’expérience en stages)',
+            experiences: ['Stagiaire Marketing Digital — Veloce Retail (Mai–Août 2026) : campagnes Meta/Google Ads (8 k€/mois), SEO, GA4', 'Resp. Comm. Junior Conseil EDHEC (2025–2026) : +35% abonnés LinkedIn'],
+            education: ['Master 2 Marketing Digital — EDHEC (2025–2027)'],
+            skills: ['Marketing digital','SEO','Google Ads','Meta Ads','Google Analytics 4','Copywriting','CRM','Gestion de projet'],
+            tools: ['GA4','HubSpot','Figma','Notion','Excel'], langs: ['Français (Natif)','Anglais (C1)','Espagnol (B1)'],
+            diag: {
+              strengths: ['Double compétence acquisition payante (Ads) + SEO', 'Anglais C1 prêt pour environnement international'],
+              weaknesses: ['Peu de métriques de conversion chiffrées sur le stage Veloce Retail', 'Absence de projet B2B SaaS'],
+              highlights: ['Pilotage du budget réel de 8 k€/mois sur Meta/Google Ads'],
+              missingSkills: ['Looker Studio', 'A/B testing structuré', 'SQL notions'],
+              missingKeywords: ['CAC', 'LTV', 'Funnel', 'ROAS'],
+              weakPhrasing: ['« Suivi hebdomadaire des KPI » -> préciser les décisions prises grâce aux KPI'],
+              inconsistencies: ['Aucune incohérence chronologique détectée.'],
+              quantify: ['Croissance du trafic SEO obtenue', 'Coût par acquisition ou ROAS sur les campagnes Ads'],
+              priorities: ['Quantifier 2 résultats clés sur Veloce Retail', 'Mettre en avant le niveau C1 dès l’en-tête']
+            }
+          }
+        },
+        {
+          id: 'p2', name: 'Lucas Moreau', email: 'lucas.moreau@exemple-dev.fr', initials: 'LM',
+          headline: 'Jeune diplômé Full-Stack React/TS • Lyon / Paris', completed: true, step: 11,
+          q: baseQ({ currentStatus:'Jeune diplômé(e)', degreeName:'Ingénieur Informatique', school:'INSA Lyon', studyField:'Génie Logiciel', experienceYears:2, targetContracts:['CDI','VIE'], primaryRoles:['Développeur Full-Stack','Ingénieur Frontend React'], desiredSectors:['Santé / MedTech','Technologie / SaaS','CleanTech'], desiredCities:['Lyon','Paris','Amsterdam'], desiredCountries:['France','Pays-Bas'], minSalary:45000, minDur:12, startDate:'2027-01-15' }),
+          cv: {
+            fileName: 'CV_Lucas_Moreau_FS.docx', format: 'DOCX', sizeKb: 285, analyzedAt: '2026-12-07 17:40', confirmed: true,
+            location: 'Lyon, France', seniority: 'Jeune diplômé (18 mois d’alternance)',
+            experiences: ['Développeur Alternant — CloudPulse (2025–2026) : React + TypeScript, API Node.js, -40% temps de chargement'],
+            education: ['Ingénieur Informatique — INSA Lyon (2021–2026)'],
+            skills: ['React','TypeScript','Node.js','PostgreSQL','Tailwind CSS','Docker','Tests E2E'],
+            tools: ['GitHub Actions','Vite','Figma','Sentry'], langs: ['Français (Natif)','Anglais (C1)'],
+            diag: { strengths:['Stack moderne React/TS/Node','Gain performance -40% mesuré'], weaknesses:['Couverture tests/sécurité peu détaillée'], highlights:['Refonte dashboard client sous TypeScript'], missingSkills:['GraphQL','Kubernetes'], missingKeywords:['WCAG','Observabilité'], weakPhrasing:['« API REST Node.js » -> préciser volumétrie'], inconsistencies:['RAS'], quantify:['Couverture de tests automatisés'], priorities:['Mettre en avant le lien GitHub','Préciser les pratiques d’accessibilité'] }
+          }
+        },
+        {
+          id: 'p3', name: 'Sarah Benali', email: 'sarah.benali@exemple-reconv.fr', initials: 'SB',
+          headline: 'En reconversion Product Owner • Nantes / Paris', completed: true, step: 11,
+          q: baseQ({ currentStatus:'En reconversion professionnelle', degreeName:'Certification Product Owner', school:'Maestro', studyField:'Produit numérique', experienceYears:5, targetContracts:['CDI','CDD'], primaryRoles:['Product Owner','Product Manager Junior'], desiredSectors:['E-commerce','Santé / MedTech'], desiredCities:['Paris','Nantes','Lyon'], desiredCountries:['France'], minSalary:42000, minDur:12 }),
+          cv: {
+            fileName: 'CV_Sarah_Benali_PO.pdf', format: 'PDF', sizeKb: 340, analyzedAt: '2026-12-06 14:20', confirmed: true,
+            location: 'Nantes, France', seniority: '5 ans métier + transition Produit',
+            experiences: ['Cheffe de projet Omnicanal — Maison Nord (2021–2025) : déploiement Click & Collect sur 24 magasins'],
+            education: ['Certification PSPO I & Product Owner (2026)'],
+            skills: ['Gestion de backlog','User Stories','Agile Scrum','Tests utilisateurs','SQL notions'],
+            tools: ['Jira','Linear','Figma','Amplitude'], langs: ['Français (Natif)','Anglais (B2)'],
+            diag: { strengths:['Forte connaissance utilisateur final','Certification PSPO I'], weaknesses:['Expérience agile en squad tech récente'], highlights:['Déploiement Click & Collect 24 points de vente'], missingSkills:['Product Analytics avancé'], missingKeywords:['Priorisation RICE','Rétention'], weakPhrasing:['« Rédaction cahiers des charges » -> traduire en User Stories'], inconsistencies:['RAS'], quantify:['Taux d’adoption Click & Collect'], priorities:['Adapter le vocabulaire retail vers Produit SaaS'] }
+          }
+        },
+        {
+          id: 'p4', name: 'Thomas Vance', email: 'thomas.vance@exemple-fin.fr', initials: 'TV',
+          headline: 'MSc Corporate Finance • Stage Londres / Paris', completed: true, step: 11,
+          q: baseQ({ currentStatus:'Étudiant(e) MSc', degreeName:'MSc Corporate Finance', school:'ESSEC', studyField:'Finance d’entreprise', targetContracts:['Stage','Graduate programme'], primaryRoles:['Analyste M&A','Financial Analyst'], desiredSectors:['Banque & Finance','FinTech'], desiredCities:['Londres','Paris'], desiredCountries:['Royaume-Uni','France'], minSalary:2400, currency:'GBP', remote:'Présentiel' }),
+          cv: {
+            fileName: 'CV_Thomas_Vance.pdf', format: 'PDF', sizeKb: 290, analyzedAt: '2026-12-05 09:05', confirmed: true,
+            location: 'Paris, France', seniority: 'Étudiant MSc + 1 stage audit',
+            experiences: ['Stagiaire Audit Financier — Valoria Audit (Jan–Juin 2026) : revue P&L et modèles Excel'],
+            education: ['MSc Corporate Finance — ESSEC (2025–2027)'],
+            skills: ['Modélisation financière','Valorisation DCF','Excel avancé','Due diligence'],
+            tools: ['Excel','Bloomberg','Capital IQ','PowerPoint'], langs: ['Français (Natif)','Anglais (C2)'],
+            diag: { strengths:['Anglais C2 pour Londres','Stage audit financier'], weaknesses:['Peu d’exposition M&A sell-side directe'], highlights:['Modélisation financière sous Excel'], missingSkills:['LBO modeling','VBA avancé'], missingKeywords:['Pitchbook','Comparables'], weakPhrasing:['« Modélisation financière » -> préciser 3-statements / DCF'], inconsistencies:['RAS'], quantify:['Nombre de dossiers audités'], priorities:['Mettre Bloomberg & Capital IQ en évidence'] }
+          }
+        },
+        {
+          id: 'p5', name: 'Inès Girard', email: 'ines.girard@exemple-exec.fr', initials: 'IG',
+          headline: 'Cadre Senior Impact & CSRD • Paris (CV non importé)', completed: false, step: 4,
+          q: baseQ({ currentStatus:'Cadre en veille active', degreeName:'Master Stratégie & RSE', school:'Sciences Po Paris', studyField:'RSE & Climat', experienceYears:8, targetContracts:['CDI','Freelance'], primaryRoles:['Directrice RSE','Consultante Stratégie Climat'], desiredSectors:['CleanTech','Conseil'], desiredCities:['Paris','Bruxelles'], desiredCountries:['France','Belgique'], minSalary:65000, minDur:12 }),
+          cv: null
+        }
+      ],
+
+      JOBS: [
+        { id:'j1', title:'Digital Marketing Intern (6 mois) — Europe', company:'NorthStar Commerce', logo:'NS', size:'500–1000 sal.', sector:'E-commerce', city:'Londres', country:'Royaume-Uni', contract:'Stage', dur:6, salary:'2 100 £ / mois', salNum:2400, remote:'Hybride', expLevel:'Étudiant / Stage', lang:'Anglais (C1)', visa:true, pub:'2026-12-08 09:30', det:'2026-12-08 09:42', pubCF:'2026-12-08 09:44', verif:'2026-12-08 16:20', source:'Greenhouse (Officiel)', url:'https://careers.exemple-simule.org/northstar', verified:true, status:'Active', incomplete:false, isNew:true, spont:true, spontInfo:{ url:'https://careers.exemple-simule.org/northstar/spontaneous', form:true, email:'earlycareers@northstar-simule.org', community:'https://careers.exemple-simule.org/northstar/community', tips:'Indiquez vos dates de stage 6 mois et joignez un cas chiffré.', reliability:'Élevée' }, dupes:[{ src:'JobBoard Europe API', url:'https://board-simule.org/8841', note:'Salaire non précisé sur le job board' }], summary:'Stage Growth Europe à Londres : acquisition payante, SEO et analytics.', missions:['Pilotage Meta Ads & Google Ads Europe','Optimisation pages SEO','Suivi conversions GA4'], resp:['Reporting KPI hebdomadaire','Coordination Design & Produit'], team:'Équipe Growth de 9 personnes (Londres/Paris).', tools:['GA4','Meta Ads','Google Ads','Figma','HubSpot'], env:'Hybride 3j sur site Shoreditch, environnement anglophone.', realLoc:'Londres Shoreditch, UK', cond:'Sponsoring visa stagiaire (GAE) possible.', skills:['Marketing digital','Google Analytics 4','SEO','Meta Ads','Google Ads','Copywriting'], nice:['Looker Studio','A/B testing','SQL'], reqLangs:['Anglais (C1)'] },
+        { id:'j2', title:'Stage Marketing Digital & Acquisition B2B', company:'Lumia Cloud', logo:'LC', size:'250 sal.', sector:'Technologie / SaaS', city:'Paris', country:'France', contract:'Stage', dur:6, salary:'1 600 € / mois', salNum:1600, remote:'Hybride', expLevel:'Étudiant / Stage', lang:'Français & Anglais', visa:false, pub:'2026-12-08 14:10', det:'2026-12-08 14:22', pubCF:'2026-12-08 14:25', verif:'2026-12-08 16:30', source:'Lever (Officiel)', url:'https://jobs.lever-simule.org/lumiacloud', verified:true, status:'Active', incomplete:false, isNew:true, spont:true, spontInfo:{ url:'https://lumiacloud-simule.org/careers', form:true, tips:'Mentionnez HubSpot et votre intérêt pour le SaaS B2B.', reliability:'Élevée' }, dupes:[{ src:'WelcomePartner API', url:'https://partner-simule.org/lumia', note:'Même contenu confirmé' }], summary:'Acquisition payante et organique B2B SaaS à Paris avec pré-embauche possible.', missions:['Campagnes LinkedIn & Google Ads','Séquences CRM HubSpot','Études de cas clients'], resp:['Suivi du CAC avec le Head of Growth'], team:'Équipe Marketing de 6 personnes.', tools:['HubSpot','GA4','Google Ads','Notion','Figma'], env:'Hybride 2j télétravail, Paris 9e.', realLoc:'Paris 9e, France', cond:'Pré-embauche CDI possible en fin de stage.', skills:['Marketing digital','SEO','Google Ads','CRM','Copywriting'], nice:['HubSpot','SQL'], reqLangs:['Français','Anglais (B2)'] },
+        { id:'j3', title:'Growth & Brand Marketing Intern (Paris)', company:'Atelier Solis', logo:'AS', size:'1200 sal.', sector:'Luxe & Retail', city:'Paris', country:'France', contract:'Stage', dur:6, salary:'1 750 € / mois', salNum:1750, remote:'Hybride', expLevel:'Étudiant / Stage', lang:'Français & Anglais', visa:false, pub:'2026-12-07 11:00', det:'2026-12-07 11:18', pubCF:'2026-12-07 11:20', verif:'2026-12-08 15:40', source:'Workday (Officiel)', url:'https://careers.ateliersolis-simule.org/growth', verified:true, status:'Active', incomplete:false, isNew:false, spont:false, dupes:[], summary:'Image de marque digitale et performance Social Ads pour nos lancements.', missions:['Campagnes Meta/TikTok Ads','Analyse lancements produits'], resp:['Bilans média mensuels'], team:'Direction Digital (15 pers.).', tools:['Meta Ads','GA4','Excel'], env:'Paris 8e, 2j télétravail.', realLoc:'Paris 8e, France', cond:'Convention obligatoire.', skills:['Marketing digital','Meta Ads','Gestion de projet','Google Analytics 4'], nice:['Looker Studio'], reqLangs:['Français','Anglais (C1)'] },
+        { id:'j4', title:'M&A Analyst Intern (6 Months) — London', company:'Albion Capital Partners', logo:'AC', size:'400 sal.', sector:'Banque & Finance', city:'Londres', country:'Royaume-Uni', contract:'Stage', dur:6, salary:'3 400 £ / mois', salNum:3900, remote:'Présentiel', expLevel:'Étudiant / Stage', lang:'Anglais (C2)', visa:true, pub:'2026-12-08 08:00', det:'2026-12-08 08:15', pubCF:'2026-12-08 08:18', verif:'2026-12-08 16:00', source:'Site carrière officiel', url:'https://albioncap-simule.org/ma-london', verified:true, status:'Active', incomplete:false, isNew:true, spont:true, spontInfo:{ url:'https://albioncap-simule.org/early-careers', form:true, tips:'CV en anglais 1 page recommandé.', reliability:'Élevée' }, dupes:[{ src:'FinanceJobs RSS', url:'https://finjobs-simule.org/albion', note:'Lien redirigé vers site officiel' }], summary:'Stage M&A TMT à Londres sur transactions mid-cap européennes.', missions:['Modèles DCF & comparables','Pitchbooks & due diligence'], resp:['Fiabilité données Capital IQ / Bloomberg'], team:'Équipe M&A de 18 banquiers.', tools:['Excel','Capital IQ','Bloomberg','PowerPoint'], env:'Présentiel Canary Wharf, Londres.', realLoc:'Londres, UK', cond:'Conversion Graduate Programme possible.', skills:['Modélisation financière','Valorisation DCF','Excel avancé','Due diligence'], nice:['LBO modeling'], reqLangs:['Anglais (C2)'] },
+        { id:'j5', title:'Développeur Full-Stack React / TypeScript (CDI)', company:'Veridian HealthTech', logo:'VH', size:'180 sal.', sector:'Santé / MedTech', city:'Lyon', country:'France', contract:'CDI', salary:'46 000 – 52 000 € / an', salNum:46000, remote:'Hybride', expLevel:'Junior (0-2 ans)', lang:'Français & Anglais', visa:false, pub:'2026-12-07 15:20', det:'2026-12-07 15:32', pubCF:'2026-12-07 15:35', verif:'2026-12-08 16:10', source:'SmartRecruiters (Officiel)', url:'https://jobs.veridian-simule.org/fs', verified:true, status:'Active', incomplete:false, isNew:true, spont:true, spontInfo:{ url:'https://veridian-simule.org/join', form:true, email:'tech-hiring@veridian-simule.org', tips:'Partagez un projet React/TS et votre sensibilité WCAG.', reliability:'Élevée' }, dupes:[], summary:'Plateforme patient/praticien en React/TypeScript avec exigence accessibilité WCAG.', missions:['Interfaces React + TypeScript','API Node.js / PostgreSQL','Tests unitaires et E2E'], resp:['Revues de code et architecture'], team:'Squad de 5 ingénieurs + 1 Designer.', tools:['React','TypeScript','Tailwind CSS','Node.js','PostgreSQL','Docker'], env:'Hybride 3j télétravail à Lyon.', realLoc:'Lyon Confluence, France', cond:'Budget formation 1 500 €/an.', skills:['React','TypeScript','Node.js','PostgreSQL','Tailwind CSS'], nice:['Tests E2E','Docker'], reqLangs:['Français','Anglais (B2)'] },
+        { id:'j6', title:'Product Owner — Parcours Omnicanal (CDI)', company:'Krono Retail Lab', logo:'KR', size:'850 sal.', sector:'E-commerce', city:'Paris', country:'France', contract:'CDI', salary:'45 000 – 50 000 € / an', salNum:45000, remote:'Hybride', expLevel:'Confirmé (2-5 ans)', lang:'Français', visa:false, pub:'2026-12-06 10:00', det:'2026-12-06 10:15', pubCF:'2026-12-06 10:18', verif:'2026-12-08 15:00', source:'Greenhouse (Officiel)', url:'https://kronolab-simule.org/po', verified:true, status:'Active', incomplete:false, isNew:false, spont:false, dupes:[], summary:'Pilotage Click & Collect et fidélité omnicanale.', missions:['Priorisation backlog','Cérémonies Scrum','Tests utilisateurs'], resp:['Conversion omnicanale'], team:'Tribe E-commerce (20 pers.).', tools:['Jira','Figma','Amplitude'], env:'Hybride 2j remote.', realLoc:'Paris / Nantes', cond:'Déplacements trimestriels.', skills:['Gestion de backlog','User Stories','Agile Scrum','Tests utilisateurs'], nice:['SQL notions'], reqLangs:['Français'] },
+        { id:'j7', title:'Chargé(e) Marketing Digital (Données partielles)', company:'NovaMedia Europe', logo:'NM', size:'Non précisée', sector:'Médias', city:'Paris', country:'France', contract:'Stage', dur:6, salary:null, salNum:0, remote:'Hybride', expLevel:'Étudiant / Stage', lang:'Français', visa:false, pub:'2026-12-08 11:00', det:'2026-12-08 11:45', pubCF:'2026-12-08 11:50', verif:'2026-12-08 13:10', source:'Flux RSS Partenaire', url:'https://rss-simule.org/novamedia', verified:false, status:'À vérifier', incomplete:true, isNew:true, spont:false, dupes:[], summary:'Campagnes CRM abonnés — rémunération et équipe non confirmées sur la source.', missions:['Animation campagnes CRM'], resp:['Support acquisition'], team:'Information non vérifiée', tools:['GA4'], env:'Information non vérifiée', realLoc:'Paris, France', cond:'Gratification non confirmée par la source.', skills:['Marketing digital'], nice:[], reqLangs:['Français'] },
+        { id:'j8', title:'Product Marketing Intern — FinTech Europe', company:'PayBridge', logo:'PB', size:'600 sal.', sector:'FinTech', city:'Londres', country:'Royaume-Uni', contract:'Stage', dur:6, salary:'2 300 £ / mois', salNum:2650, remote:'Hybride', expLevel:'Étudiant / Stage', lang:'Anglais (C1)', visa:true, pub:'2026-12-07 09:00', det:'2026-12-07 09:20', pubCF:'2026-12-07 09:22', verif:'2026-12-08 16:05', source:'Greenhouse (Officiel)', url:'https://paybridge-simule.org/pmm', verified:true, status:'Active', incomplete:false, isNew:false, spont:true, spontInfo:{ url:'https://paybridge-simule.org/careers', form:true, tips:'Citez un lancement produit B2B.', reliability:'Élevée' }, dupes:[], summary:'Lancements produits UK/FR et veille concurrentielle B2B.', missions:['Battlecards concurrentielles','Contenus de lancement'], resp:['Adoption fonctionnalités'], team:'Product Marketing (5 pers.).', tools:['Notion','Figma','HubSpot','GA4'], env:'Hybride Londres.', realLoc:'Londres, UK', cond:'Sponsoring visa stagiaire possible.', skills:['Copywriting','Marketing digital','Gestion de projet','Google Analytics 4'], nice:['FinTech'], reqLangs:['Anglais (C1)'] },
+        { id:'j9', title:'VIE — Ingénieur Frontend React / TypeScript', company:'EuroGrid Mobility', logo:'EG', size:'3500 sal.', sector:'CleanTech', city:'Amsterdam', country:'Pays-Bas', contract:'VIE', dur:18, salary:'2 650 € / mois', salNum:31800, remote:'Hybride', expLevel:'Junior (0-2 ans)', lang:'Anglais (C1)', visa:false, pub:'2026-12-06 16:00', det:'2026-12-06 16:30', pubCF:'2026-12-06 16:32', verif:'2026-12-08 15:10', source:'Business France API', url:'https://vie-simule.org/eurogrid', verified:true, status:'Active', incomplete:false, isNew:false, spont:false, dupes:[], summary:'Tableaux de bord temps réel des bornes de recharge européennes.', missions:['Interfaces React/TS','Optimisation performance'], resp:['Qualité et accessibilité'], team:'12 ingénieurs internationaux.', tools:['React','TypeScript','Docker','Tailwind CSS'], env:'Hybride 2j remote Amsterdam.', realLoc:'Amsterdam, NL', cond:'Critères VIE (< 28 ans, UE).', skills:['React','TypeScript','Tailwind CSS'], nice:['Docker'], reqLangs:['Anglais (C1)'] },
+        { id:'j10', title:'Consultante / Consultant Stratégie Climat & CSRD', company:'TerraImpact Conseil', logo:'TI', size:'95 sal.', sector:'CleanTech', city:'Paris', country:'France', contract:'CDI', salary:'62 000 – 72 000 € / an', salNum:62000, remote:'Hybride', expLevel:'Senior (5+ ans)', lang:'Français & Anglais', visa:false, pub:'2026-12-05 14:00', det:'2026-12-05 14:20', pubCF:'2026-12-05 14:25', verif:'2026-12-08 14:00', source:'Site carrière officiel', url:'https://terraimpact-simule.org/csrd', verified:true, status:'Active', incomplete:false, isNew:false, spont:true, spontInfo:{ url:'https://terraimpact-simule.org/rejoindre', form:true, email:'talents@terraimpact-simule.org', tips:'Détaillez vos missions CSRD/Scope 3.', reliability:'Élevée' }, dupes:[], summary:'Missions CSRD, double matérialité et trajectoire climat ETI/Grands groupes.', missions:['Pilotage missions CSRD','Encadrement juniors'], resp:['Relation Comex'], team:'Practice Climat (25 pers.).', tools:['Excel','PowerBI'], env:'Hybride 3j télétravail.', realLoc:'Paris 2e, France', cond:'Statut cadre.', skills:['CSRD','Stratégie Climat','Bilan Carbone','Gestion de projet'], nice:[], reqLangs:['Français','Anglais (C1)'] },
+        { id:'j11', title:'Alternance — Chargé(e) Marketing Digital (12 mois)', company:'GreenPulse Energy', logo:'GP', size:'320 sal.', sector:'CleanTech', city:'Paris', country:'France', contract:'Alternance', dur:12, salary:'1 550 € / mois', salNum:1550, remote:'Hybride', expLevel:'Étudiant / Stage', lang:'Français', visa:false, pub:'2026-12-07 10:00', det:'2026-12-07 10:15', pubCF:'2026-12-07 10:18', verif:'2026-12-08 15:30', source:'Greenhouse (Officiel)', url:'https://greenpulse-simule.org/alt', verified:true, status:'Active', incomplete:false, isNew:false, spont:false, dupes:[], summary:'Acquisition B2C et pédagogie transition énergétique.', missions:['Campagnes SEA/SEO','Réseaux sociaux'], resp:['Suivi hebdo des leads'], team:'7 personnes.', tools:['Google Ads','GA4','Notion'], env:'Hybride 2j remote.', realLoc:'Paris 11e', cond:'Rythme 4j/1j ou 3s/1s.', skills:['Marketing digital','SEO','Google Ads','Google Analytics 4'], nice:[], reqLangs:['Français'] },
+        { id:'j12', title:'Graduate Programme — Corporate Finance', company:'Albion Capital Partners', logo:'AC', size:'400 sal.', sector:'Banque & Finance', city:'Londres', country:'Royaume-Uni', contract:'Graduate programme', dur:24, salary:'52 000 £ / an', salNum:60000, remote:'Présentiel', expLevel:'Junior (0-2 ans)', lang:'Anglais (C2)', visa:true, pub:'2026-12-04 09:00', det:'2026-12-04 09:30', pubCF:'2026-12-04 09:35', verif:'2026-12-08 12:00', source:'Site carrière officiel', url:'https://albioncap-simule.org/grad', verified:true, status:'Active', incomplete:false, isNew:false, spont:true, dupes:[], summary:'Programme rotatif 24 mois entre M&A, Equity Research et Advisory.', missions:['3 rotations de 8 mois','Modélisation financière'], resp:['Analyses sectorielles'], team:'Promo de 12 graduates.', tools:['Excel','Bloomberg','Capital IQ'], env:'Présentiel Londres.', realLoc:'Londres, UK', cond:'Sponsoring visa Skilled Worker.', skills:['Modélisation financière','Excel avancé','Valorisation DCF'], nice:['Bloomberg'], reqLangs:['Anglais (C2)'] },
+        { id:'j13', title:'Freelance — Refonte Design System React', company:'Atelier Solis', logo:'AS', size:'1200 sal.', sector:'Luxe & Retail', city:'Paris', country:'France', contract:'Freelance', dur:4, salary:'550 € / jour', salNum:60000, remote:'Full remote', expLevel:'Confirmé (2-5 ans)', lang:'Français & Anglais', visa:false, pub:'2026-12-07 18:00', det:'2026-12-07 18:20', pubCF:'2026-12-07 18:22', verif:'2026-12-08 14:40', source:'JobBoard Tech API', url:'https://techboard-simule.org/solis', verified:true, status:'Active', incomplete:false, isNew:true, spont:false, dupes:[{ src:'Site carrière Solis', url:'https://careers.ateliersolis-simule.org/freelance', note:'TJM confirmé' }], summary:'Mission 4 mois : 25 composants React/TS accessibles WCAG AA.', missions:['Design System Tailwind/TS','Documentation Storybook'], resp:['Transmission équipes'], team:'6 personnes.', tools:['React','TypeScript','Tailwind CSS','Figma'], env:'Full remote.', realLoc:'Full remote France', cond:'Paiement 30 jours.', skills:['React','TypeScript','Tailwind CSS','Tests E2E'], nice:['WCAG'], reqLangs:['Français','Anglais (B2)'] },
+        { id:'j14', title:'E-commerce Growth & SEO Intern (London)', company:'Krono Retail Lab', logo:'KR', size:'850 sal.', sector:'E-commerce', city:'Londres', country:'Royaume-Uni', contract:'Stage', dur:6, salary:'1 950 £ / mois', salNum:2250, remote:'Hybride', expLevel:'Étudiant / Stage', lang:'Anglais (C1)', visa:false, pub:'2026-12-05 11:00', det:'2026-12-05 11:15', pubCF:'2026-12-05 11:18', verif:'2026-12-08 11:30', source:'Greenhouse (Officiel)', url:'https://kronolab-simule.org/london-seo', verified:true, status:'Active', incomplete:false, isNew:false, spont:false, dupes:[], summary:'SEO UK/FR et tests A/B CRO à Londres.', missions:['Audits SEO','Reporting GA4'], resp:['Suivi mots-clés UK'], team:'4 personnes.', tools:['GA4','Excel','Figma'], env:'Hybride Londres Soho.', realLoc:'Londres, UK', cond:'Droit au travail UK déjà acquis requis.', skills:['SEO','Google Analytics 4','Marketing digital','Copywriting'], nice:['A/B testing'], reqLangs:['Anglais (C1)'] },
+        { id:'j15', title:'CDD — Chef(fe) de projet Digital & CRM (9 mois)', company:'Veloce Retail', logo:'VR', size:'210 sal.', sector:'E-commerce', city:'Paris', country:'France', contract:'CDD', dur:9, salary:'36 000 € / an', salNum:36000, remote:'Hybride', expLevel:'Junior (0-2 ans)', lang:'Français', visa:false, pub:'2026-12-03 14:00', det:'2026-12-03 14:15', pubCF:'2026-12-03 14:17', verif:'2026-12-08 13:45', source:'Lever (Officiel)', url:'https://veloce-simule.org/cdd', verified:true, status:'Active', incomplete:false, isNew:false, spont:false, dupes:[{ src:'Aggregator RSS', url:'https://agg-simule.org/veloce', note:'Doublon fusionné' }], summary:'Scénarios automatisés HubSpot et fidélisation client.', missions:['Workflows HubSpot','Segmentation CRM'], resp:['Taux de rétention'], team:'3 personnes.', tools:['HubSpot','GA4','Excel'], env:'Hybride Paris 10e.', realLoc:'Paris 10e', cond:'Prise de poste rapide.', skills:['CRM','HubSpot','Marketing digital'], nice:['GA4'], reqLangs:['Français'] },
+        { id:'j16', title:'Product Owner Junior — Mobile Santé (CDI)', company:'Veridian HealthTech', logo:'VH', size:'180 sal.', sector:'Santé / MedTech', city:'Lyon', country:'France', contract:'CDI', salary:'42 000 – 46 000 € / an', salNum:42000, remote:'Hybride', expLevel:'Junior (0-2 ans)', lang:'Français', visa:false, pub:'2026-12-06 09:00', det:'2026-12-06 09:14', pubCF:'2026-12-06 09:16', verif:'2026-12-08 16:00', source:'SmartRecruiters (Officiel)', url:'https://jobs.veridian-simule.org/po', verified:true, status:'Active', incomplete:false, isNew:false, spont:true, dupes:[], summary:'Squad mobile patient : User Stories et discovery produit.', missions:['Rédaction User Stories','Tests utilisateurs'], resp:['Qualité releases mensuelles'], team:'Squad Mobile (6 pers.).', tools:['Linear','Figma','Amplitude'], env:'Hybride Lyon / Nantes / Paris.', realLoc:'Lyon / Remote FR', cond:'Mutuelle 100%.', skills:['User Stories','Agile Scrum','Tests utilisateurs','Gestion de backlog'], nice:['PSPO I'], reqLangs:['Français','Anglais (B2)'] },
+        { id:'j17', title:'Co-fondateur / Associé Tech (SaaS Climat)', company:'CanopyFlow (Incubé)', logo:'CF', size:'2 fondateurs', sector:'CleanTech', city:'Paris', country:'France', contract:'Recherche d’associé', salary:'Equity 15–25%', salNum:0, remote:'Hybride', expLevel:'Confirmé (2-5 ans)', lang:'Français & Anglais', visa:false, pub:'2026-12-04 17:00', det:'2026-12-04 17:30', pubCF:'2026-12-04 17:35', verif:'2026-12-08 10:00', source:'Incubateur Partenaire', url:'https://incubateur-simule.org/canopy', verified:true, status:'Active', incomplete:false, isNew:false, spont:false, dupes:[], summary:'Construction V1 plateforme audit énergétique PME.', missions:['Architecture React/Node','Co-construction 5 pilotes'], resp:['Direction technique'], team:'Station F Paris.', tools:['React','TypeScript','PostgreSQL'], env:'Flexible Station F.', realLoc:'Paris 13e', cond:'Pré-seed Q2 2027.', skills:['React','TypeScript','Node.js'], nice:['CleanTech'], reqLangs:['Français','Anglais'] },
+        { id:'j18', title:'Digital Brand Intern — Summer 2026 (EXPIRÉE)', company:'Atelier Solis', logo:'AS', size:'1200 sal.', sector:'Luxe & Retail', city:'Paris', country:'France', contract:'Stage', dur:6, salary:'1 600 € / mois', salNum:1600, remote:'Hybride', expLevel:'Étudiant / Stage', lang:'Français & Anglais', visa:false, pub:'2026-10-12', det:'2026-10-12', pubCF:'2026-10-12', verif:'2026-12-08 06:00', source:'Workday (Officiel)', url:'https://careers.ateliersolis-simule.org/exp1', verified:true, status:'Expirée', incomplete:false, isNew:false, spont:false, dupes:[], summary:'Offre clôturée après double vérification.', missions:['Campagnes été'], resp:['Suivi'], team:'Digital', tools:['GA4'], env:'Paris', realLoc:'Paris', cond:'Poste pourvu.', skills:['Marketing digital'], nice:[], reqLangs:['Français'] },
+        { id:'j19', title:'Junior Frontend Engineer (EXPIRÉE)', company:'Lumia Cloud', logo:'LC', size:'250 sal.', sector:'Technologie / SaaS', city:'Paris', country:'France', contract:'CDI', salary:'44 000 € / an', salNum:44000, remote:'Hybride', expLevel:'Junior (0-2 ans)', lang:'Français', visa:false, pub:'2026-11-02', det:'2026-11-02', pubCF:'2026-11-02', verif:'2026-12-08 06:05', source:'Lever (Officiel)', url:'https://jobs.lever-simule.org/exp2', verified:true, status:'Expirée', incomplete:false, isNew:false, spont:true, dupes:[], summary:'Retirée de Lever.', missions:['Dev React'], resp:['UI'], team:'Front', tools:['React'], env:'Paris', realLoc:'Paris', cond:'Expirée.', skills:['React','TypeScript'], nice:[], reqLangs:['Français'] },
+        { id:'j20', title:'M&A Spring Intern — Paris (EXPIRÉE)', company:'Albion Capital Partners', logo:'AC', size:'400 sal.', sector:'Banque & Finance', city:'Paris', country:'France', contract:'Stage', dur:6, salary:'2 400 € / mois', salNum:2400, remote:'Présentiel', expLevel:'Étudiant / Stage', lang:'Anglais', visa:false, pub:'2026-10-25', det:'2026-10-25', pubCF:'2026-10-25', verif:'2026-12-08 06:10', source:'Site carrière officiel', url:'https://albioncap-simule.org/exp3', verified:true, status:'Expirée', incomplete:false, isNew:false, spont:true, dupes:[], summary:'Campagne terminée.', missions:['Valorisation'], resp:['Analyse'], team:'M&A', tools:['Excel'], env:'Paris', realLoc:'Paris', cond:'Expirée.', skills:['Excel avancé'], nice:[], reqLangs:['Anglais'] },
+        { id:'j21', title:'Product Manager Marketplace (EXPIRÉE)', company:'NorthStar Commerce', logo:'NS', size:'500–1000 sal.', sector:'E-commerce', city:'Londres', country:'Royaume-Uni', contract:'CDI', salary:'58 000 £ / an', salNum:65000, remote:'Hybride', expLevel:'Confirmé (2-5 ans)', lang:'Anglais', visa:true, pub:'2026-11-10', det:'2026-11-10', pubCF:'2026-11-10', verif:'2026-12-08 06:12', source:'Greenhouse (Officiel)', url:'https://careers.exemple-simule.org/exp4', verified:true, status:'Expirée', incomplete:false, isNew:false, spont:true, dupes:[], summary:'Offre clôturée.', missions:['Roadmap'], resp:['KPI'], team:'Produit', tools:['Jira'], env:'Londres', realLoc:'Londres', cond:'Expirée.', skills:['Gestion de backlog'], nice:[], reqLangs:['Anglais'] },
+        { id:'j22', title:'Analyste ESG Junior (EXPIRÉE)', company:'TerraImpact Conseil', logo:'TI', size:'95 sal.', sector:'CleanTech', city:'Paris', country:'France', contract:'CDI', salary:'40 000 € / an', salNum:40000, remote:'Hybride', expLevel:'Junior (0-2 ans)', lang:'Français', visa:false, pub:'2026-10-18', det:'2026-10-18', pubCF:'2026-10-18', verif:'2026-12-08 06:15', source:'Site carrière officiel', url:'https://terraimpact-simule.org/exp5', verified:true, status:'Expirée', incomplete:false, isNew:false, spont:true, dupes:[], summary:'Poste pourvu.', missions:['ESG'], resp:['Reporting'], team:'Climat', tools:['Excel'], env:'Paris', realLoc:'Paris', cond:'Expirée.', skills:['CSRD'], nice:[], reqLangs:['Français'] }
+      ],
+
+      CONTACTS: [
+        { id:'ct1', offerId:'j1', cat:'Manager / Senior', name:'Clara Vance (Simulé)', role:'Head of Growth Europe', loc:'Londres', src:'Page Équipe NorthStar (source publique simulée)', url:'https://northstar-simule.org/team/clara', why:'Supervise directement le pôle acquisition Europe.', access:'Moyenne', msg:'Bonjour Clara, je prépare ma candidature pour le stage Digital Marketing Europe. Mon expérience Meta/Google Ads et GA4 correspond à vos enjeux.' },
+        { id:'ct2', offerId:'j1', cat:'Recruteur / TA', name:'Oliver Grant (Simulé)', role:'Early Careers Recruiter', loc:'Londres', src:'Annuaire Campus NorthStar (simulé)', url:'https://northstar-simule.org/campus', why:'Gère le screening des stages et le sponsoring GAE.', access:'Élevée', msg:'Bonjour Oliver, étudiante M2 (anglais C1), je viens de candidater au stage Digital Marketing Intern à Londres.' },
+        { id:'ct3', offerId:'j1', cat:'Collaborateur junior', name:'Léa Martin (Simulé)', role:'Growth Associate (Ex-stagiaire)', loc:'Londres', src:'Blog Carrière NorthStar (simulé)', url:'https://northstar-simule.org/blog/lea', why:'A effectué ce même stage l’an dernier.', access:'Élevée', msg:'Bonjour Léa, j’ai lu votre témoignage sur le blog de NorthStar et j’aimerais beaucoup avoir votre retour sur l’équipe.' },
+        { id:'ct4', offerId:'j2', cat:'Manager / Senior', name:'Julien Delacroix (Simulé)', role:'Head of Growth', loc:'Paris', src:'Speakers SaaS Camp 2026 (simulé)', url:'https://saascamp-simule.org/jd', why:'Manager direct du stagiaire marketing B2B.', access:'Élevée', msg:'Bonjour Julien, votre intervention sur l’acquisition B2B m’a donné très envie de rejoindre Lumia Cloud en stage.' },
+        { id:'ct5', offerId:'j2', cat:'Recruteur / TA', name:'Emma Leroy (Simulé)', role:'Talent Acquisition Manager', loc:'Paris', src:'Page Carrières Lumia Cloud (simulé)', url:'https://lumiacloud-simule.org/careers', why:'Gère le processus sur Lever.', access:'Élevée', msg:'Bonjour Emma, je vous partage mon intérêt pour le stage Marketing Digital & Acquisition B2B.' },
+        { id:'ct6', offerId:'j4', cat:'Recruteur / TA', name:'Hannah Brooks (Simulé)', role:'Campus Recruitment Lead', loc:'Londres', src:'Early Careers Albion Capital (simulé)', url:'https://albioncap-simule.org/early-careers', why:'Coordonne les entretiens M&A Interns.', access:'Moyenne', msg:'Dear Hannah, I am targeting the 6-month M&A Intern position in London starting September 2027.' },
+        { id:'ct7', offerId:'j5', cat:'Manager / Senior', name:'Antoine Girard (Simulé)', role:'Engineering Manager', loc:'Lyon', src:'Blog tech Veridian HealthTech (simulé)', url:'https://veridian-simule.org/tech-blog', why:'Manage la squad React/TypeScript.', access:'Élevée', msg:'Bonjour Antoine, votre article sur l’accessibilité WCAG m’a motivé à postuler chez Veridian.' },
+        { id:'ct8', offerId:'j5', cat:'Collaborateur junior', name:'Yasmine Kaddour (Simulé)', role:'Frontend Engineer', loc:'Lyon', src:'Meetup React Lyon (simulé)', url:'https://meetup-simule.org/react-lyon', why:'Travaille dans la squad recrutante.', access:'Élevée', msg:'Bonjour Yasmine, j’ai suivi votre talk au Meetup React Lyon et je postule chez Veridian.' }
+      ],
+
+      SPONTANEOUS: [
+        { id:'sp1', name:'NorthStar Commerce', sector:'E-commerce', size:'500–1000 sal.', loc:'Londres / Paris', url:'https://careers.exemple-simule.org/northstar/spontaneous', form:true, email:'earlycareers@northstar-simule.org', community:'https://careers.exemple-simule.org/northstar/community', profiles:['Stage Marketing Digital','Product Management','Data'], tips:'Précisez vos dates exactes (6 mois) et joignez un exemple de campagne chiffrée.', verif:'2026-12-08 14:00' },
+        { id:'sp2', name:'Lumia Cloud', sector:'Technologie / SaaS', size:'250 sal.', loc:'Paris', url:'https://lumiacloud-simule.org/careers', form:true, email:'', community:'https://lumiacloud-simule.org/talent-pool', profiles:['Growth Marketing','Full-Stack TypeScript','Account Executive'], tips:'Expliquez votre attrait pour le SaaS B2B.', verif:'2026-12-08 13:20' },
+        { id:'sp3', name:'Veridian HealthTech', sector:'Santé / MedTech', size:'180 sal.', loc:'Lyon / Remote FR', url:'https://veridian-simule.org/join', form:true, email:'tech-hiring@veridian-simule.org', community:'', profiles:['Ingénieur React/TS','Product Owner','UX Researcher'], tips:'Partagez un lien GitHub ou étude de cas produit.', verif:'2026-12-08 11:45' },
+        { id:'sp4', name:'PayBridge', sector:'FinTech', size:'600 sal.', loc:'Londres / Berlin', url:'https://paybridge-simule.org/careers', form:true, email:'', community:'https://paybridge-simule.org/community', profiles:['Product Marketing','Compliance Analyst','Backend Go'], tips:'Candidature en anglais fortement recommandée.', verif:'2026-12-07 17:00' },
+        { id:'sp5', name:'Albion Capital Partners', sector:'Banque & Finance', size:'400 sal.', loc:'Londres / Paris', url:'https://albioncap-simule.org/early-careers', form:true, email:'', community:'', profiles:['M&A Intern','Graduate Analyst','Corporate Advisory'], tips:'CV anglo-saxon 1 page avant les vagues trimestrielles.', verif:'2026-12-07 15:00' },
+        { id:'sp6', name:'TerraImpact Conseil', sector:'CleanTech / Conseil', size:'95 sal.', loc:'Paris / Bruxelles', url:'https://terraimpact-simule.org/rejoindre', form:true, email:'talents@terraimpact-simule.org', community:'', profiles:['Consultant CSRD','Analyste Climat'], tips:'Mettez en avant vos missions CSRD ou bilan carbone Scope 3.', verif:'2026-12-08 09:00' }
+      ],
+
+      INIT_APPS: [
+        { id:'a1', offerId:'j1', company:'NorthStar Commerce', roleTitle:'Digital Marketing Intern (6 mois) — Europe', source:'Greenhouse', url:'https://careers.exemple-simule.org/northstar', status:'CV à adapter', followUpDate:'2026-12-15', nextAction:'Quantifier les résultats Meta Ads dans le CV', docs:['CV_Camille_Laurent_2027.pdf'], contacts:['Clara Vance (Simulé)'], notes:'Sponsoring GAE possible.', checklist: mkCheck(), history:[{date:'2026-12-08', note:'Ajoutée au suivi.'}] },
+        { id:'a2', offerId:'j2', company:'Lumia Cloud', roleTitle:'Stage Marketing Digital & Acquisition B2B', source:'Lever', url:'https://jobs.lever-simule.org/lumiacloud', status:'Envoyée', appliedAt:'2026-12-02', followUpDate:'2026-12-09', nextAction:'Relancer Emma Leroy demain', docs:['CV adapté Lumia','Lettre SaaS'], contacts:['Emma Leroy (Simulé)'], notes:'Déposée via Lever.', checklist: mkCheck().map((c,i)=>i<11?{...c,done:true}:c), history:[{date:'2026-12-02', note:'Marquée envoyée par l’utilisateur.'}] },
+        { id:'a3', offerId:'j3', company:'Atelier Solis', roleTitle:'Growth & Brand Marketing Intern (Paris)', source:'Workday', url:'https://careers.ateliersolis-simule.org/growth', status:'Entretien', appliedAt:'2026-11-24', interviewDate:'2026-12-11', followUpDate:'2026-12-14', nextAction:'Préparer entretien visio du 11/12 à 14h30', docs:['CV adapté Solis'], contacts:[], notes:'Premier échange RH 30 min.', checklist: mkCheck().map(c=>({...c,done:true})), history:[{date:'2026-12-04', note:'Entretien confirmé.'}] },
+        { id:'a4', offerId:'j8', company:'PayBridge', roleTitle:'Product Marketing Intern — FinTech', source:'Greenhouse', url:'https://paybridge-simule.org/pmm', status:'Prête à envoyer', followUpDate:'2026-12-16', nextAction:'Finaliser l’e-mail en anglais', docs:['CV_EN.pdf'], contacts:[], notes:'Ton International.', checklist: mkCheck().map((c,i)=>i<9?{...c,done:true}:c), history:[{date:'2026-12-07', note:'Documents préparés.'}] },
+        { id:'a5', offerId:'j11', company:'GreenPulse Energy', roleTitle:'Alternance — Marketing Digital', source:'Greenhouse', url:'https://greenpulse-simule.org/alt', status:'À étudier', nextAction:'Vérifier si format stage 6 mois accepté', docs:[], contacts:[], notes:'CleanTech intéressant.', checklist: mkCheck(), history:[{date:'2026-12-07', note:'Sauvegardée.'}] },
+        { id:'a6', offerId:'j14', company:'Krono Retail Lab', roleTitle:'E-commerce Growth & SEO Intern (London)', source:'Greenhouse', url:'https://kronolab-simule.org/london-seo', status:'Relance prévue', appliedAt:'2026-11-28', followUpDate:'2026-12-10', nextAction:'Relancer sur droit au travail UK', docs:['CV_2027.pdf'], contacts:[], notes:'Pas de sponsoring mentionné.', checklist: mkCheck().map((c,i)=>i<11?{...c,done:true}:c), history:[{date:'2026-11-28', note:'Envoyée.'}] },
+        { id:'a7', offerId:'j15', company:'Veloce Retail', roleTitle:'CDD — Chef(fe) de projet Digital & CRM', source:'Lever', url:'https://veloce-simule.org/cdd', status:'Test technique', appliedAt:'2026-11-20', interviewDate:'2026-12-12', followUpDate:'2026-12-17', nextAction:'Rendre étude de cas HubSpot le 12/12', docs:['CV original'], contacts:[], notes:'Ancienne entreprise de stage.', checklist: mkCheck().map(c=>({...c,done:true})), history:[{date:'2026-12-03', note:'Cas reçu.'}] },
+        { id:'a8', offerId:'j18', company:'Atelier Solis', roleTitle:'Digital Brand Intern — Summer 2026 (EXPIRÉE)', source:'Workday', url:'https://careers.ateliersolis-simule.org/exp1', status:'Refusée', appliedAt:'2026-10-15', nextAction:'Archivée', docs:['CV v1'], contacts:[], notes:'Poste pourvu.', checklist: mkCheck().map(c=>({...c,done:true})), history:[{date:'2026-11-05', note:'Refus reçu.'}] }
+      ],
+
+      INIT_ALERTS: [
+        { id:'al1', title:'Offre à 89 % : NorthStar Commerce (Londres)', desc:'Détectée il y a 12 min sur Greenhouse officiel. Sponsoring GAE possible.', offerId:'j1', type:'Score élevé', date:'2026-12-08 09:45', read:false },
+        { id:'al2', title:'Nouvelle offre vérifiée : Lumia Cloud (Paris)', desc:'Stage Marketing Digital & Acquisition B2B — 1 600 €/mois.', offerId:'j2', type:'Nouvelle offre', date:'2026-12-08 14:26', read:false },
+        { id:'al3', title:'Relance demain : Lumia Cloud', desc:'Candidature envoyée le 02/12 — relance programmée le 09/12.', type:'Relance', date:'2026-12-08 08:00', read:true }
+      ],
+
+      INIT_EMAILS: [
+        { id:'e1', to:'camille.laurent@exemple-etu.fr', subject:'[CareerFlow] 2 offres fortement recommandées (>85 %)', preview:'NorthStar Commerce (Londres) et Lumia Cloud (Paris).', body:'Bonjour Camille,\n\n2 nouvelles offres correspondent à votre projet :\n1. NorthStar Commerce (89 %)\n2. Lumia Cloud (86 %)', date:'2026-12-08 09:50', cat:'Nouvelle offre' },
+        { id:'e2', to:'camille.laurent@exemple-etu.fr', subject:'[CareerFlow] Rappel : 2 relances cette semaine', preview:'Lumia Cloud (09/12) et Krono Retail Lab (10/12).', body:'Bonjour Camille,\n\nPensez à relancer Lumia Cloud et Krono Retail Lab depuis votre tableau Kanban.', date:'2026-12-08 08:00', cat:'Relance' },
+        { id:'e3', to:'camille.laurent@exemple-etu.fr', subject:'[CareerFlow] Préparation entretien Atelier Solis', preview:'Votre checklist pour le 11/12 à 14h30 est prête.', body:'Relisez vos 3 réalisations quantifiées avant l’entretien visio.', date:'2026-12-07 18:00', cat:'Entretien' },
+        { id:'e4', to:'camille.laurent@exemple-etu.fr', subject:'[CareerFlow] Offre expirée archivée', preview:'Digital Brand Intern retirée de la source Workday.', body:'Votre historique reste accessible dans votre suivi.', date:'2026-12-06 07:30', cat:'Offre expirée' },
+        { id:'e5', to:'camille.laurent@exemple-etu.fr', subject:'[CareerFlow] Résumé candidatures spontanées', preview:'3 portails officiels correspondent à votre secteur.', body:'Consultez l’annuaire des candidatures spontanées vérifiées.', date:'2026-12-05 09:00', cat:'Spontanée' }
+      ],
+
+      INIT_SOURCES: [
+        { id:'s1', name:'Greenhouse ATS (API officielle)', freq:15, status:'Synchronisée avec succès', last:'16:30', det:412, pub:388, dup:24, exp:19, errRate:0.4, lat:6 },
+        { id:'s2', name:'Lever ATS (Webhooks)', freq:15, status:'Synchronisée avec succès', last:'16:28', det:285, pub:270, dup:15, exp:11, errRate:0.8, lat:4 },
+        { id:'s3', name:'Workday Portails Entreprises', freq:30, status:'Erreur temporaire', last:'15:40', det:190, pub:174, dup:12, exp:9, errRate:4.2, lat:14, err:'HTTP 504 Timeout sur tenant #14 — Nouvelle tentative dans 10 min. Données précédentes conservées.' },
+        { id:'s4', name:'Flux RSS Médias & Partenaires', freq:60, status:'Erreur temporaire', last:'14:10', det:96, pub:81, dup:8, exp:4, errRate:6.5, err:'Champs salaire manquants sur 3 items -> marqués "Données incomplètes".' },
+        { id:'s5', name:'API Publique Emploi Europe', freq:30, status:'Source indisponible', last:'12:00', det:540, pub:492, dup:48, exp:27, errRate:12.0, err:'HTTP 429 Quota journalier atteint — Source isolée sans bloquer la plateforme.' },
+        { id:'s6', name:'Pages Carrières Officielles', freq:45, status:'Synchronisée avec succès', last:'16:15', det:310, pub:298, dup:12, exp:14, errRate:1.1, lat:11 }
+      ],
+
+      INIT_LOGS: [
+        { id:'l1', time:'16:30', src:'Greenhouse ATS', lvl:'INFO', msg:'14 offres détectées, 2 doublons fusionnés, 12 publiées.' },
+        { id:'l2', time:'15:40', src:'Workday Portails', lvl:'WARN', msg:'HTTP 504 — conservation des données fiables et retry automatique.' },
+        { id:'l3', time:'14:10', src:'Flux RSS Partenaires', lvl:'WARN', msg:'Données partielles sur NovaMedia -> badge "Données incomplètes" activé.' },
+        { id:'l4', time:'12:00', src:'API Publique Emploi Europe', lvl:'ERROR', msg:'HTTP 429 Quota atteint — erreur isolée sans impacter les autres sources.' }
+      ],
+
+      INIT_THREADS: [
+        { id:'t1', title:'Prioriser NorthStar vs Lumia Cloud', msgs:[{u:'user', t:'Laquelle préparer en premier ?'}, {u:'ai', t:'NorthStar Commerce (89 %) correspond à Londres avec sponsoring possible. Comme Lumia Cloud est déjà envoyée, relancez demain matin et adaptez votre CV pour NorthStar aujourd’hui.'}] },
+        { id:'t2', title:'Quantifier mon stage Veloce Retail', msgs:[{u:'user', t:'Je n’ai plus le ROAS exact de mes campagnes.'}, {u:'ai', t:'N’inventez jamais un chiffre : utilisez uniquement des éléments vérifiables (budget mensuel de 8 k€/mois, nombre de campagnes, suivi hebdo GA4).'}] },
+        { id:'t3', title:'Préparer l’entretien Atelier Solis', msgs:[{u:'user', t:'Quelles questions risque-t-on de me poser ?'}, {u:'ai', t:'Attendez-vous à : 1) Concilier image de marque luxe et ROI Meta Ads, 2) Un cas concret d’analyse GA4, 3) Vos dates exactes de stage.'}] },
+        { id:'t4', title:'Vérifier le visa pour Londres', msgs:[{u:'user', t:'Toutes les offres à Londres sponsorisent-elles ?'}, {u:'ai', t:'Non : NorthStar et Albion indiquent un sponsoring possible, tandis que Krono Retail Lab demande un droit au travail déjà acquis.'}] },
+        { id:'t5', title:'Stratégie de candidature spontanée', msgs:[{u:'user', t:'Comment approcher PayBridge en spontané ?'}, {u:'ai', t:'Passez par leur Talent Community officiel référencé dans la section Spontanées avec un CV anglais d’une page.'}] }
+      ]
+    };
+
+    window.CF_UTILS = {
+      projectSummary(q) {
+        const c = (q.targetContracts[0] || 'poste').toLowerCase();
+        const dur = (c === 'stage' || c === 'alternance' || c === 'vie') ? ' de ' + (q.minDur || 6) + ' mois' : '';
+        const role = (q.primaryRoles[0] || q.studyField || 'votre domaine').toLowerCase();
+        const comp = (q.companyTypes[0] || 'entreprise ciblée').toLowerCase();
+        const cities = q.desiredCities.length ? q.desiredCities.join(' ou ') : 'votre zone';
+        const d = q.startDate ? new Date(q.startDate).toLocaleDateString('fr-FR', { month:'long', year:'numeric' }) : 'prochainement';
+        return `Vous recherchez principalement un ${c}${dur} en ${role}, dans une ${comp}, à ${cities}, à partir de ${d}.`;
+      },
+      completionScore(p) {
+        let s = 20;
+        if (p.q.currentStatus && p.q.studyField) s += 15;
+        if (p.q.targetContracts.length) s += 10;
+        if (p.q.primaryRoles.length) s += 10;
+        if (p.q.desiredCities.length) s += 10;
+        if (p.q.languages.length) s += 10;
+        if (p.completed) s += 5;
+        if (p.cv) s += p.cv.confirmed ? 20 : 15;
+        return Math.min(100, s);
+      },
+      parseNL(txt) {
+        const q = txt.toLowerCase();
+        const res = { keywords: txt.trim(), contract: '', city: '' };
+        if (q.includes('stage')) res.contract = 'Stage';
+        else if (q.includes('alternance')) res.contract = 'Alternance';
+        else if (q.includes('cdi')) res.contract = 'CDI';
+        else if (q.includes('cdd')) res.contract = 'CDD';
+        else if (q.includes('vie')) res.contract = 'VIE';
+        else if (q.includes('freelance')) res.contract = 'Freelance';
+        else if (q.includes('graduate')) res.contract = 'Graduate programme';
+        const cities = ['paris','londres','london','lyon','amsterdam','nantes','bruxelles'];
+        const c = cities.find(x => q.includes(x));
+        if (c) res.city = c === 'london' ? 'Londres' : c.charAt(0).toUpperCase() + c.slice(1);
+        const terms = ['finance','marketing','m&a','react','typescript','product','seo','climat','csrd','growth','fintech','crm'];
+        const hit = terms.filter(t => q.includes(t));
+        if (hit.length) res.keywords = hit.join(' ');
+        return res;
+      },
+      matchOffer(p, job) {
+        const uSkills = new Set([...(p.cv?.skills || []), ...(p.cv?.tools || []), ...p.q.primaryRoles, ...p.q.secondaryRoles].map(x => x.toLowerCase()));
+        const cov = job.skills.filter(s => [...uSkills].some(u => u.includes(s.toLowerCase()) || s.toLowerCase().includes(u)));
+        const miss = job.skills.filter(s => !cov.includes(s));
+        const cOk = p.q.targetContracts.includes(job.contract);
+        const cityOk = p.q.desiredCities.some(c => job.city.toLowerCase().includes(c.toLowerCase())) || (job.remote === 'Full remote' && p.q.remote !== 'Présentiel');
+        const langOk = job.reqLangs.every(rl => p.q.languages.some(ul => rl.toLowerCase().includes(ul.lang.toLowerCase())));
+        const needsVisa = !p.q.workAuth.some(w => w.toLowerCase() === job.country.toLowerCase());
+        let score = 40 + Math.round((cov.length / Math.max(1, job.skills.length)) * 30) + (cOk ? 12 : 0) + (cityOk ? 10 : 0) + (langOk ? 8 : 0);
+        if (needsVisa && !job.visa) score -= 14;
+        if (job.status === 'Expirée') score = Math.min(score, 45);
+        score = Math.max(15, Math.min(97, score));
+
+        const matching = [`${cov.length} compétence(s) sur ${job.skills.length} présente(s) dans votre profil`];
+        if (cOk) matching.push(`Contrat conforme (${job.contract})`);
+        if (cityOk) matching.push(`Localisation alignée (${job.city})`);
+        if (langOk) matching.push(`Langues couvertes (${job.reqLangs.join(', ')})`);
+
+        const missing = [];
+        if (miss.length) missing.push(`Compétences absentes du CV : ${miss.join(', ')}`);
+        if (!cOk) missing.push(`Contrat ${job.contract} différent de vos cibles (${p.q.targetContracts.join(', ')})`);
+        if (!cityOk) missing.push(`Localisation hors cible (${job.city})`);
+        if (needsVisa && !job.visa) missing.push(`Droit au travail requis en ${job.country} (pas de sponsoring)`);
+
+        const uncertain = [];
+        if (needsVisa && job.visa) uncertain.push(`Sponsoring visa mentionné pour ${job.country} : conditions à confirmer`);
+        if (job.incomplete) uncertain.push('Données partielles sur la source originale');
+        if (!p.cv) uncertain.push('Aucun CV importé : score basé sur le questionnaire uniquement');
+
+        const insufficient = job.incomplete || !p.cv || job.skills.length < 2;
+        let screening = null, level = null;
+        if (!insufficient) {
+          let pr = Math.round(score * 0.88);
+          if (job.expLevel.includes('Senior') && p.q.experienceYears < 3) pr -= 18;
+          screening = Math.max(18, Math.min(89, pr));
+          level = screening >= 75 ? 'Élevé' : screening >= 60 ? 'Bon' : screening >= 42 ? 'Moyen' : 'Faible';
+        }
+        const confidence = (job.incomplete || !p.cv) ? 'Faible' : job.verified ? 'Élevée' : 'Moyenne';
+        return { score, confidence, cov, miss, matching, missing, uncertain, insufficient, screening, level };
+      },
+      genPrep(kind, tone, p, job, m) {
+        const hi = tone === 'International' ? 'Dear Hiring Team,' : tone === 'Chaleureux' ? 'Bonjour l’équipe,' : 'Bonjour,';
+        const sk = (p.cv?.skills || p.q.primaryRoles).slice(0, 4).join(', ');
+        if (kind === 'cv') return `=== COPIE D’ADAPTATION CV (ORIGINAL PRÉSERVÉ) — Ton : ${tone} ===\nOffre : ${job.title} — ${job.company}\nAccroche : ${p.q.currentStatus} (${p.q.degreeName}), disponible dès ${p.q.startDate}. Compétences alignées : ${m.cov.join(', ') || sk}.\nExpérience à valoriser : ${p.cv?.experiences[0] || 'Votre expérience principale'}\nRAPPEL : n’ajoutez (${m.miss.join(', ')}) QUE si vous les maîtrisez réellement.`;
+        if (kind === 'letter') return tone === 'International'
+          ? `${hi}\n\nI am applying for the ${job.title} role at ${job.company} in ${job.city}. As a ${p.q.currentStatus} (${p.q.school}), I built hands-on skills in ${sk}. Your focus on ${job.missions[0]} matches my career goals.\n\nBest regards,\n${p.name}`
+          : `${hi}\n\nActuellement ${p.q.currentStatus} (${p.q.degreeName} à ${p.q.school}), je vous soumets ma candidature pour le poste « ${job.title} » chez ${job.company} à ${job.city}.\n\nMes compétences en ${sk} répondent directement à vos missions (${job.missions[0]}). Disponible dès ${p.q.startDate}, je serais ravi(e) d’échanger avec vous.\n\nCordialement,\n${p.name}`;
+        if (kind === 'email') return `Objet : Candidature — ${job.title} — ${p.name}\n\n${hi}\nVeuillez trouver ci-joint mon CV pour le poste « ${job.title} » (${job.city}).\n- Formation : ${p.q.degreeName}\n- Compétences : ${sk}\n- Disponibilité : ${p.q.availability}\n\nBien cordialement,\n${p.name} (${p.email})`;
+        if (kind === 'networking') return `${hi} Je prépare ma candidature pour « ${job.title} » chez ${job.company} (${job.city}). Mon profil en ${p.q.studyField} recoupe vos enjeux. Auriez-vous 10 minutes pour partager votre regard sur l’équipe ? Merci, ${p.name}.`;
+        return `=== PRÉPARATION D’ENTRETIEN (${tone}) ===\n1. Pitch 60s : « Je suis ${p.name}, ${p.q.currentStatus}. J’ai développé ${sk} et souhaite contribuer chez ${job.company} sur ${job.missions[0]}. »\n2. Outils à illustrer avec des faits réels : ${job.tools.join(', ')}.\n3. Question à poser : « Quels seront les 2 objectifs clés des 90 premiers jours ? »`;
+      }
+    };
+  </script>
+  <script type="text/babel" src="./app.js"></script>
+</body>
+</html>
+```
+
+---
+
+### Fichier 2 : `app.js`
+
+```javascript
+const { useState, useEffect, useMemo } = React;
+const {
+  TONES, THEMES, CONTRACTS, COMP_TYPES, KANBAN, HIDE_REASONS, REPORT_REASONS,
+  DEFAULT_CHECKLIST, PROFILES, JOBS, CONTACTS, SPONTANEOUS, INIT_APPS,
+  INIT_ALERTS, INIT_EMAILS, INIT_SOURCES, INIT_LOGS, INIT_THREADS
+} = window.CF_DATA;
+const { projectSummary, completionScore, parseNL, matchOffer, genPrep } = window.CF_UTILS;
+
+const Badge = ({ tone = 'neutral', children }) => {
+  const cls = {
+    neutral: 'bg-slate-100 text-slate-700 border-slate-200',
+    navy: 'bg-[#0F1E3A] text-white border-[#0F1E3A]',
+    violet: 'bg-violet-50 text-violet-800 border-violet-200',
+    emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    amber: 'bg-amber-50 text-amber-900 border-amber-200',
+    rose: 'bg-rose-50 text-rose-800 border-rose-200'
+  }[tone];
+  return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${cls}`}>{children}</span>;
+};
+
+function App() {
+  const [tab, setTab] = useState('landing');
+  const [profiles, setProfiles] = useState(() => JSON.parse(localStorage.getItem('cf2_profiles') || 'null') || PROFILES);
+  const [activePid, setActivePid] = useState(() => localStorage.getItem('cf2_pid') || 'p1');
+  const [apps, setApps] = useState(() => JSON.parse(localStorage.getItem('cf2_apps') || 'null') || INIT_APPS);
+  const [saved, setSaved] = useState(['j1', 'j2']);
+  const [hidden, setHidden] = useState([]);
+  const [compare, setCompare] = useState([]);
+  const [selOfferId, setSelOfferId] = useState('j1');
+
+  const [loginModal, setLoginModal] = useState(false);
+  const [compareModal, setCompareModal] = useState(false);
+  const [hideTarget, setHideTarget] = useState(null);
+  const [hideReason, setHideReason] = useState(HIDE_REASONS[0]);
+  const [reportTarget, setReportTarget] = useState(null);
+  const [reportReason, setReportReason] = useState(REPORT_REASONS[0]);
+  const [reportNote, setReportNote] = useState('');
+  const [reports, setReports] = useState([]);
+
+  const [step, setStep] = useState(0);
+  const [showQSummary, setShowQSummary] = useState(false);
+  const [cvEditing, setCvEditing] = useState(false);
+  const [cvError, setCvError] = useState('');
+
+  const [query, setQuery] = useState('');
+  const [fContract, setFContract] = useState('');
+  const [fCity, setFCity] = useState('');
+  const [fSector, setFSector] = useState('');
+  const [fRemote, setFRemote] = useState('');
+  const [fMinScore, setFMinScore] = useState(0);
+  const [fSpontOnly, setFSpontOnly] = useState(false);
+  const [showExpired, setShowExpired] = useState(false);
+  const [sortBy, setSortBy] = useState('relevance');
+
+  const [tone, setTone] = useState('Formel');
+  const [prepKind, setPrepKind] = useState('');
+  const [draft, setDraft] = useState('');
+  const [prevDraft, setPrevDraft] = useState('');
+  const [showPrevCompare, setShowPrevCompare] = useState(false);
+  const [applyStep, setApplyStep] = useState(0);
+  const [applyCvMode, setApplyCvMode] = useState('adapted');
+  const [applyFollowUp, setApplyFollowUp] = useState('2026-12-16');
+
+  const [trackerMode, setTrackerMode] = useState('kanban');
+  const [selApp, setSelApp] = useState(null);
+
+  const [alerts, setAlerts] = useState(INIT_ALERTS);
+  const [emails, setEmails] = useState(INIT_EMAILS);
+  const [emailPrefs, setEmailPrefs] = useState({ consent: false, freq: 'Quotidien', minScore: 75, hour: '08:30', maxWeek: 5, addr: PROFILES[0].email });
+  const [emailPreviewOpen, setEmailPreviewOpen] = useState(false);
+  const [consents, setConsents] = useState([{ id: 'c0', action: 'Sauvegarde locale navigateur (démo)', ok: true, at: 'Session courante' }]);
+
+  const [sources, setSources] = useState(INIT_SOURCES);
+  const [logs, setLogs] = useState(INIT_LOGS);
+  const [threads, setThreads] = useState(INIT_THREADS);
+  const [activeTh, setActiveTh] = useState('t1');
+  const [chatIn, setChatIn] = useState('');
+  const [toast, setToast] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem('cf2_profiles', JSON.stringify(profiles));
+    localStorage.setItem('cf2_pid', activePid);
+    localStorage.setItem('cf2_apps', JSON.stringify(apps));
+  }, [profiles, activePid, apps]);
+
+  const notify = (m) => { setToast(m); setTimeout(() => setToast(''), 3800); };
+  const profile = profiles.find(p => p.id === activePid) || profiles[0];
+  const patchQ = (ov) => setProfiles(ps => ps.map(p => p.id === profile.id ? { ...p, q: { ...p.q, ...ov } } : p));
+  const patchCV = (cv) => setProfiles(ps => ps.map(p => p.id === profile.id ? { ...p, cv } : p));
+
+  const offer = JOBS.find(j => j.id === selOfferId) || JOBS[0];
+  const offerMatch = useMemo(() => matchOffer(profile, offer), [profile, offer]);
+  const existingApp = apps.find(a => a.offerId === offer.id);
+
+  const searchResults = useMemo(() => {
+    const parsed = parseNL(query);
+    const list = JOBS
+      .filter(j => !hidden.includes(j.id))
+      .filter(j => showExpired ? true : j.status !== 'Expirée')
+      .map(j => ({ j, m: matchOffer(profile, j) }))
+      .filter(({ j, m }) => {
+        if (fContract && j.contract !== fContract) return false;
+        if (fCity && !j.city.toLowerCase().includes(fCity.toLowerCase())) return false;
+        if (fSector && j.sector !== fSector) return false;
+        if (fRemote && j.remote !== fRemote) return false;
+        if (fSpontOnly && !j.spont) return false;
+        if (m.score < fMinScore) return false;
+        if (query.trim()) {
+          const hay = `${j.title} ${j.company} ${j.sector} ${j.city} ${j.summary} ${j.skills.join(' ')}`.toLowerCase();
+          const terms = parsed.keywords.toLowerCase().split(' ').filter(w => w.length > 2);
+          if (terms.length && !terms.some(t => hay.includes(t))) return false;
+        }
+        return true;
+      });
+    list.sort((a, b) => {
+      if (sortBy === 'relevance') return b.m.score - a.m.score;
+      if (sortBy === 'screening') return (b.m.screening || 0) - (a.m.screening || 0);
+      if (sortBy === 'date') return b.j.pub.localeCompare(a.j.pub);
+      if (sortBy === 'salary') return (b.j.salNum || 0) - (a.j.salNum || 0);
+      return a.j.company.localeCompare(b.j.company);
+    });
+    return list;
+  }, [profile, hidden, showExpired, fContract, fCity, fSector, fRemote, fSpontOnly, fMinScore, query, sortBy]);
+
+  const applyNL = () => {
+    const p = parseNL(query);
+    if (p.contract) setFContract(p.contract);
+    if (p.city) setFCity(p.city);
+  };
+
+  const upsertApp = (ov) => {
+    const base = existingApp || {
+      id: 'app-' + offer.id, offerId: offer.id, company: offer.company, roleTitle: offer.title,
+      source: offer.source, url: offer.url, status: 'À étudier', nextAction: 'Adapter le CV et vérifier les prérequis',
+      docs: profile.cv ? [profile.cv.fileName] : [], contacts: CONTACTS.filter(c => c.offerId === offer.id).map(c => c.name),
+      notes: '', checklist: DEFAULT_CHECKLIST(), history: [{ date: new Date().toLocaleDateString('fr-FR'), note: 'Ajoutée au suivi.' }]
+    };
+    const next = { ...base, ...ov };
+    setApps(prev => prev.some(a => a.id === next.id || a.offerId === next.offerId)
+      ? prev.map(a => (a.id === next.id || a.offerId === next.offerId) ? next : a)
+      : [next, ...prev]
+    );
+  };
+
+  const navItems = [
+    ['landing','Accueil'], ['dashboard','Dashboard'], ['onboarding','Mon Projet (11)'], ['cv','Mon CV & Diagnostic'],
+    ['search','Offres vérifiées'], ['tracker','Suivi Kanban'], ['spontaneous','Spontanées'],
+    ['assistant','Assistant IA'], ['alerts','Alertes & E-mails'], ['admin','Veille & Admin'], ['privacy','Vie privée']
+  ];
+
+  const movePriority = (idx, dir) => {
+    const t = idx + dir;
+    if (t < 0 || t >= profile.q.priorities.length) return;
+    const cp = [...profile.q.priorities];
+    [cp[idx], cp[t]] = [cp[t], cp[idx]];
+    patchQ({ priorities: cp });
+  };
+
+  const split = (v) => v.split(',').map(s => s.trim()).filter(Boolean);
+  const toggleArr = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v];
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      {/* Bandeau transparence */}
+      <div className="bg-[#0F1E3A] text-slate-100 text-xs px-4 py-1.5 flex flex-wrap justify-between items-center gap-2">
+        <span><strong>CareerFlow</strong> • Prototype SaaS — <em>Données de démonstration simulées (sauvegarde locale)</em></span>
+        <button onClick={() => setLoginModal(true)} className="underline hover:text-white cursor-pointer">
+          Profil actif : {profile.name} (Changer parmi 5 profils)
+        </button>
+      </div>
+
+      <header className="lg:hidden bg-white border-b px-4 py-3 flex justify-between items-center">
+        <button onClick={() => setTab('landing')} className="font-bold text-lg text-[#0F1E3A]">CareerFlow</button>
+        <button onClick={() => setMenuOpen(!menuOpen)} className="px-3 py-1.5 border rounded-lg text-xs">{menuOpen ? 'Fermer' : 'Menu'}</button>
+      </header>
+
+      <div className="flex flex-1">
+        <aside className={`${menuOpen ? 'block fixed inset-y-0 left-0 z-40 w-60' : 'hidden'} lg:block lg:w-60 bg-white border-r border-slate-200 p-3 space-y-1 shrink-0`}>
+          <div className="hidden lg:flex items-center justify-between px-3 py-2 mb-2">
+            <button onClick={() => setTab('landing')} className="text-xl font-bold text-[#0F1E3A] cursor-pointer">CareerFlow</button>
+            <Badge tone="violet">Bêta</Badge>
+          </div>
+          {navItems.map(([id, label]) => (
+            <button key={id} onClick={() => { setTab(id); setMenuOpen(false); }} className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium cursor-pointer ${tab === id || (id === 'search' && tab === 'detail') ? 'bg-[#0F1E3A] text-white' : 'text-slate-700 hover:bg-slate-100'}`}>
+              {label}
+            </button>
+          ))}
+        </aside>
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+          {/* 1. ACCUEIL */}
+          {tab === 'landing' && (
+            <div className="space-y-8">
+              <div className="bg-gradient-to-br from-[#0F1E3A] to-[#1D3557] text-white rounded-3xl p-8 sm:p-11 space-y-4 shadow-lg">
+                <Badge tone="violet">Assistant personnel de recherche d’emploi • Prototype</Badge>
+                <h1 className="text-3xl sm:text-5xl font-bold leading-tight">Clarifiez votre projet, analysez chaque offre et pilotez vos candidatures avec méthode.</h1>
+                <p className="text-slate-200 max-w-3xl text-base">Contrairement à un simple job board, CareerFlow vous guide à chaque étape : questionnaire approfondi en 11 thèmes, analyse transparente de CV, veille multi-sources dédupliquée, estimation prudente de compatibilité, préparation de candidature, contacts publics et suivi Kanban avec relances.</p>
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <button onClick={() => { setShowQSummary(false); setTab('onboarding'); }} className="px-5 py-2.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold text-sm cursor-pointer">Créer mon profil</button>
+                  <button onClick={() => setTab('cv')} className="px-5 py-2.5 rounded-lg bg-white/15 border border-white/25 text-sm cursor-pointer">Importer mon CV</button>
+                  <button onClick={() => setTab('dashboard')} className="px-5 py-2.5 rounded-lg bg-white text-slate-900 font-medium text-sm cursor-pointer">Découvrir la plateforme</button>
+                  <button onClick={() => setLoginModal(true)} className="px-5 py-2.5 rounded-lg text-slate-200 hover:bg-white/10 text-sm cursor-pointer">Se connecter</button>
+                </div>
+              </div>
+              <div className="grid md:grid-cols-3 gap-4 text-sm">
+                <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-1"><h2 className="font-bold text-base">Pour qui ?</h2><p className="text-slate-600">Étudiants (stage, alternance, VIE, graduate), jeunes diplômés, personnes en reconversion, cadres, freelances et entrepreneurs.</p></div>
+                <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-1"><h2 className="font-bold text-base">Problème résolu</h2><p className="text-slate-600">Fini les offres dispersées, expirées ou en triple, l’incertitude sur votre adéquation et les oublis de relance.</p></div>
+                <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-1"><h2 className="font-bold text-base">Fiabilité & contrôle</h2><p className="text-slate-600">Original du CV préservé, zéro compétence inventée, consentement e-mail explicite et aucune action envoyée à votre insu.</p></div>
+              </div>
+            </div>
+          )}
+
+          {/* 2. DASHBOARD */}
+          {tab === 'dashboard' && (() => {
+            const activeJobs = JOBS.filter(j => j.status !== 'Expirée');
+            const scored = activeJobs.map(j => ({ j, m: matchOffer(profile, j) })).sort((a, b) => b.m.score - a.m.score);
+            const comp = completionScore(profile);
+            const followUps = apps.filter(a => a.followUpDate && a.status !== 'Refusée');
+            return (
+              <div className="space-y-6">
+                <div className="flex flex-wrap justify-between items-start gap-3">
+                  <div>
+                    <h1 className="text-2xl font-bold">Bonjour {profile.name.split(' ')[0]}</h1>
+                    <p className="text-sm text-slate-600 mt-1">{projectSummary(profile.q)}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button onClick={() => setTab('onboarding')} className="px-3 py-2 rounded-lg border text-xs bg-white cursor-pointer">Ajuster projet</button>
+                    <button onClick={() => setTab('search')} className="px-4 py-2 rounded-lg bg-[#0F1E3A] text-white text-xs cursor-pointer">Explorer {activeJobs.length} offres</button>
+                  </div>
+                </div>
+                <div className="grid lg:grid-cols-3 gap-4">
+                  <div className="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 space-y-3">
+                    <div className="flex justify-between items-center"><h2 className="font-semibold">Votre prochaine meilleure action</h2><Badge tone="violet">Pilotage intelligent</Badge></div>
+                    {scored[0] && (
+                      <div className="p-3.5 rounded-xl bg-slate-50 border flex flex-wrap justify-between items-center gap-2 text-sm">
+                        <span>Adaptez votre CV pour « {scored[0].j.title} » : compatibilité de <strong>{scored[0].m.score} %</strong>.</span>
+                        <button onClick={() => { setSelOfferId(scored[0].j.id); setTab('detail'); setDraft(''); }} className="px-3 py-1.5 rounded-lg bg-[#0F1E3A] text-white text-xs cursor-pointer">Préparer cette offre</button>
+                      </div>
+                    )}
+                    <div className="p-3.5 rounded-xl bg-slate-50 border flex flex-wrap justify-between items-center gap-2 text-sm">
+                      <span>Vous avez <strong>{followUps.length}</strong> candidature(s) avec relance planifiée.</span>
+                      <button onClick={() => setTab('tracker')} className="px-3 py-1.5 rounded-lg border bg-white text-xs cursor-pointer">Voir mon suivi</button>
+                    </div>
+                    {!profile.cv && (
+                      <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap justify-between items-center gap-2 text-sm">
+                        <span>Votre profil est complété à {comp} %. Importez votre CV pour débloquer la comparaison détaillée.</span>
+                        <button onClick={() => setTab('cv')} className="px-3 py-1.5 rounded-lg bg-[#0F1E3A] text-white text-xs cursor-pointer">Importer CV</button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="bg-white p-5 rounded-xl border border-slate-200 space-y-3 text-xs">
+                    <div className="flex justify-between font-semibold"><span>Complétion du profil</span><span>{comp} %</span></div>
+                    <div className="w-full h-2.5 bg-slate-100 rounded-full"><div className="h-full bg-[#0F1E3A] rounded-full" style={{ width: `${comp}%` }} /></div>
+                    <div className="p-3 rounded-lg bg-slate-50 border space-y-1">
+                      <p className="font-semibold">État du CV : {profile.cv ? 'Analysé' : 'Non importé'}</p>
+                      {profile.cv && <p className="text-slate-600 truncate">{profile.cv.fileName}</p>}
+                      <button onClick={() => setTab('cv')} className="mt-1 px-2.5 py-1 border rounded bg-white cursor-pointer">Gérer mon CV</button>
+                    </div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center">
+                  {[
+                    [activeJobs.length, 'Offres pertinentes', 'search'],
+                    [activeJobs.filter(j=>j.isNew).length, 'Nouvelles détectées', 'search'],
+                    [scored.filter(s=>s.m.score>=80).length, 'Reco ≥ 80 %', 'search'],
+                    [apps.length, 'Candidatures suivies', 'tracker'],
+                    [apps.filter(a=>a.status==='Entretien'||a.status==='Test technique').length, 'Entretiens / Tests', 'tracker'],
+                    [activeJobs.filter(j=>j.spont).length, 'Spontanées', 'spontaneous']
+                  ].map(([v, l, t]) => (
+                    <button key={l} onClick={() => setTab(t)} className="bg-white p-4 rounded-xl border border-slate-200 hover:border-slate-400 cursor-pointer">
+                      <p className="text-2xl font-bold">{v}</p><p className="text-xs text-slate-600">{l}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* 3. ONBOARDING 11 THEMES */}
+          {tab === 'onboarding' && (showQSummary ? (
+            <div className="bg-white p-6 rounded-2xl border space-y-4 max-w-3xl mx-auto">
+              <div className="flex justify-between items-center"><Badge tone="emerald">Résumé avant validation</Badge><button onClick={() => setShowQSummary(false)} className="px-3 py-1 border rounded-lg text-xs cursor-pointer">Modifier</button></div>
+              <div className="p-5 rounded-xl bg-[#0F1E3A] text-white"><p className="text-xs text-slate-300 mb-1">Synthèse de votre objectif</p><p className="text-lg font-semibold">« {projectSummary(profile.q)} »</p></div>
+              <div className="grid sm:grid-cols-2 gap-3 text-xs">
+                <div className="p-3 bg-slate-50 rounded-lg border"><strong>Situation :</strong> {profile.q.currentStatus} ({profile.q.school})</div>
+                <div className="p-3 bg-slate-50 rounded-lg border"><strong>Contrats & Métiers :</strong> {profile.q.targetContracts.join(', ')} • {profile.q.primaryRoles.join(', ')}</div>
+                <div className="p-3 bg-slate-50 rounded-lg border"><strong>Villes & Mode :</strong> {profile.q.desiredCities.join(', ')} ({profile.q.remote})</div>
+                <div className="p-3 bg-slate-50 rounded-lg border"><strong>Top 3 Priorités :</strong> {profile.q.priorities.slice(0, 3).join(' > ')}</div>
+              </div>
+              <button onClick={() => { setProfiles(ps => ps.map(p => p.id === profile.id ? { ...p, completed: true } : p)); notify('Projet enregistré.'); setTab('dashboard'); }} className="px-5 py-2.5 rounded-lg bg-[#0F1E3A] text-white text-sm font-medium cursor-pointer">Valider et voir mes offres</button>
+            </div>
+          ) : (
+            <div className="bg-white p-6 rounded-2xl border space-y-5 max-w-4xl mx-auto">
+              <div className="flex justify-between items-center"><div><h1 className="text-xl font-bold">Questionnaire projet approfondi</h1><p className="text-xs text-slate-500">Sauvegarde automatique • Modifiable à tout moment</p></div><Badge tone="violet">Thème {step + 1} / 11</Badge></div>
+              <div className="w-full h-2 bg-slate-100 rounded-full"><div className="h-full bg-[#0F1E3A] rounded-full transition-all" style={{ width: `${((step + 1) / 11) * 100}%` }} /></div>
+              <div className="flex gap-1 overflow-x-auto pb-1">{THEMES.map((t, i) => <button key={t} onClick={() => setStep(i)} className={`px-2.5 py-1 rounded text-xs whitespace-nowrap border cursor-pointer ${i === step ? 'bg-[#0F1E3A] text-white' : 'bg-white text-slate-600'}`}>{t}</button>)}</div>
+
+              {step === 0 && <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                <label className="space-y-1"><span className="text-xs font-medium">Statut actuel</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.currentStatus} onChange={e => patchQ({ currentStatus: e.target.value })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Niveau d’études</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.educationLevel} onChange={e => patchQ({ educationLevel: e.target.value })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Formation / Diplôme</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.degreeName} onChange={e => patchQ({ degreeName: e.target.value })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">École / Université</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.school} onChange={e => patchQ({ school: e.target.value })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Domaine d’études</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.studyField} onChange={e => patchQ({ studyField: e.target.value })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Droit au travail (pays, virgules)</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.workAuth.join(', ')} onChange={e => patchQ({ workAuth: split(e.target.value) })} /></label>
+              </div>}
+              {step === 1 && <div className="flex flex-wrap gap-2">{CONTRACTS.map(c => <button key={c} onClick={() => patchQ({ targetContracts: toggleArr(profile.q.targetContracts, c) })} className={`px-3 py-2 rounded-lg text-sm border cursor-pointer ${profile.q.targetContracts.includes(c) ? 'bg-[#0F1E3A] text-white' : 'bg-white'}`}>{c}</button>)}</div>}
+              {step === 2 && <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                <label className="space-y-1"><span className="text-xs font-medium">Métiers principaux</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.primaryRoles.join(', ')} onChange={e => patchQ({ primaryRoles: split(e.target.value) })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Métiers secondaires</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.secondaryRoles.join(', ')} onChange={e => patchQ({ secondaryRoles: split(e.target.value) })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Intitulés acceptés</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.acceptedTitles.join(', ')} onChange={e => patchQ({ acceptedTitles: split(e.target.value) })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Intitulés refusés</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.rejectedTitles.join(', ')} onChange={e => patchQ({ rejectedTitles: split(e.target.value) })} /></label>
+              </div>}
+              {step === 3 && <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                <label className="space-y-1"><span className="text-xs font-medium">Secteurs souhaités</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.desiredSectors.join(', ')} onChange={e => patchQ({ desiredSectors: split(e.target.value) })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Secteurs prioritaires</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.prioritySectors.join(', ')} onChange={e => patchQ({ prioritySectors: split(e.target.value) })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Secteurs refusés</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.rejectedSectors.join(', ')} onChange={e => patchQ({ rejectedSectors: split(e.target.value) })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Secteurs à découvrir</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.discoverSectors.join(', ')} onChange={e => patchQ({ discoverSectors: split(e.target.value) })} /></label>
+              </div>}
+              {step === 4 && <div className="space-y-3">
+                <div className="flex flex-wrap gap-2">{COMP_TYPES.map(ct => <button key={ct} onClick={() => patchQ({ companyTypes: toggleArr(profile.q.companyTypes, ct) })} className={`px-3 py-1.5 rounded-lg text-xs border cursor-pointer ${profile.q.companyTypes.includes(ct) ? 'bg-indigo-600 text-white' : 'bg-white'}`}>{ct}</button>)}</div>
+                <input className="w-full border rounded-lg px-3 py-2 text-sm" placeholder="Taille préférée..." value={profile.q.companySize} onChange={e => patchQ({ companySize: e.target.value })} />
+              </div>}
+              {step === 5 && <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                <label className="space-y-1"><span className="text-xs font-medium">Villes souhaitées</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.desiredCities.join(', ')} onChange={e => patchQ({ desiredCities: split(e.target.value) })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Pays souhaités</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.desiredCountries.join(', ')} onChange={e => patchQ({ desiredCountries: split(e.target.value) })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Télétravail</span><select className="w-full border rounded-lg px-3 py-2" value={profile.q.remote} onChange={e => patchQ({ remote: e.target.value })}><option>Hybride</option><option>Présentiel</option><option>Full remote</option></select></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Contraintes visa / transport</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.visaNote} onChange={e => patchQ({ visaNote: e.target.value })} /></label>
+              </div>}
+              {step === 6 && <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                <label className="space-y-1"><span className="text-xs font-medium">Date de début</span><input type="date" className="w-full border rounded-lg px-3 py-2" value={profile.q.startDate} onChange={e => patchQ({ startDate: e.target.value })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Durée min (mois)</span><input type="number" className="w-full border rounded-lg px-3 py-2" value={profile.q.minDur} onChange={e => patchQ({ minDur: Number(e.target.value) })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Rythme</span><select className="w-full border rounded-lg px-3 py-2" value={profile.q.schedule} onChange={e => patchQ({ schedule: e.target.value })}><option>Temps plein</option><option>Temps partiel</option></select></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Dates impératives</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.mandatoryDates} onChange={e => patchQ({ mandatoryDates: e.target.value })} /></label>
+              </div>}
+              {step === 7 && <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                <label className="space-y-1"><span className="text-xs font-medium">Rémunération min</span><input type="number" className="w-full border rounded-lg px-3 py-2" value={profile.q.minSalary} onChange={e => patchQ({ minSalary: Number(e.target.value) })} /></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Devise</span><select className="w-full border rounded-lg px-3 py-2" value={profile.q.currency} onChange={e => patchQ({ currency: e.target.value })}><option>EUR</option><option>GBP</option><option>USD</option><option>CHF</option></select></label>
+                <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={profile.q.negotiable} onChange={e => patchQ({ negotiable: e.target.checked })} /> Rémunération négociable</label>
+                <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={profile.q.unpaidOk} onChange={e => patchQ({ unpaidOk: e.target.checked })} /> Accepter non rémunéré uniquement si pertinent</label>
+              </div>}
+              {step === 8 && <div className="space-y-2 text-sm">
+                {profile.q.languages.map((l, i) => (
+                  <div key={i} className="flex gap-2">
+                    <input className="border rounded-lg px-3 py-1.5" value={l.lang} onChange={e => { const n=[...profile.q.languages]; n[i]={...l, lang:e.target.value}; patchQ({languages:n}); }} />
+                    <select className="border rounded-lg px-3 py-1.5" value={l.level} onChange={e => { const n=[...profile.q.languages]; n[i]={...l, level:e.target.value}; patchQ({languages:n}); }}>{['A2','B1','B2','C1','C2','Natif'].map(lv=><option key={lv}>{lv}</option>)}</select>
+                  </div>
+                ))}
+                <button onClick={() => patchQ({ languages: [...profile.q.languages, { lang: 'Allemand', level: 'B1' }] })} className="px-3 py-1.5 border rounded-lg text-xs cursor-pointer">+ Ajouter langue</button>
+              </div>}
+              {step === 9 && <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                <label className="space-y-1"><span className="text-xs font-medium">Travail équipe / individuel</span><select className="w-full border rounded-lg px-3 py-2" value={profile.q.teamPref} onChange={e => patchQ({ teamPref: e.target.value })}><option>Équipe</option><option>Équilibré</option><option>Individuel</option></select></label>
+                <label className="space-y-1"><span className="text-xs font-medium">Autonomie</span><select className="w-full border rounded-lg px-3 py-2" value={profile.q.autonomy} onChange={e => patchQ({ autonomy: e.target.value })}><option>Encadré</option><option>Modéré</option><option>Fort</option></select></label>
+                <label className="sm:col-span-2 space-y-1"><span className="text-xs font-medium">Culture recherchée</span><input className="w-full border rounded-lg px-3 py-2" value={profile.q.culture} onChange={e => patchQ({ culture: e.target.value })} /></label>
+              </div>}
+              {step === 10 && <div className="space-y-1.5 text-sm">
+                {profile.q.priorities.map((pr, idx) => (
+                  <div key={pr} className="flex justify-between items-center px-3 py-2 rounded-lg bg-slate-50 border">
+                    <span><strong>#{idx + 1}</strong> {pr}</span>
+                    <div className="flex gap-1">
+                      <button onClick={() => movePriority(idx, -1)} disabled={idx === 0} className="px-2 py-0.5 border rounded bg-white cursor-pointer">↑</button>
+                      <button onClick={() => movePriority(idx, 1)} disabled={idx === profile.q.priorities.length - 1} className="px-2 py-0.5 border rounded bg-white cursor-pointer">↓</button>
+                    </div>
+                  </div>
+                ))}
+              </div>}
+
+              <div className="flex justify-between pt-3 border-t">
+                <button onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0} className="px-4 py-2 border rounded-lg text-sm cursor-pointer disabled:opacity-40">Précédent</button>
+                <div className="flex gap-2">
+                  {step < 10 ? (
+                    <>
+                      <button onClick={() => setStep(step + 1)} className="px-3 py-2 text-sm text-slate-600 cursor-pointer">Passer</button>
+                      <button onClick={() => setStep(step + 1)} className="px-4 py-2 bg-[#0F1E3A] text-white rounded-lg text-sm cursor-pointer">Suivant</button>
+                    </>
+                  ) : (
+                    <button onClick={() => setShowQSummary(true)} className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm cursor-pointer">Voir le résumé</button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {/* 4. CV & DIAGNOSTIC */}
+          {tab === 'cv' && (
+            <div className="space-y-5">
+              <div className="bg-white p-6 rounded-xl border border-slate-200 flex flex-wrap justify-between items-center gap-3">
+                <div><h1 className="text-2xl font-bold">Importation & Diagnostic du CV</h1><p className="text-xs text-slate-600">Formats PDF / DOCX (max 5 Mo) • Original jamais altéré • Zéro compétence inventée</p></div>
+                <div className="flex gap-2">
+                  <label className="px-4 py-2 rounded-lg bg-[#0F1E3A] text-white text-sm cursor-pointer">
+                    {profile.cv ? 'Remplacer le CV' : 'Importer mon CV'}
+                    <input type="file" accept=".pdf,.docx" className="hidden" onChange={e => {
+                      const f = e.target.files?.[0]; if (!f) return; setCvError('');
+                      const ext = f.name.split('.').pop()?.toUpperCase();
+                      if (ext !== 'PDF' && ext !== 'DOCX') return setCvError('Format refusé : PDF ou DOCX uniquement.');
+                      if (f.size > 5 * 1024 * 1024) return setCvError('Fichier > 5 Mo refusé.');
+                      patchCV({
+                        fileName: f.name, format: ext, sizeKb: Math.max(40, Math.round(f.size / 1024)),
+                        analyzedAt: new Date().toLocaleString('fr-FR'), confirmed: false,
+                        location: profile.q.desiredCities[0] || 'France', seniority: profile.q.currentStatus,
+                        experiences: ['Expérience extraite (à confirmer)'], education: [profile.q.degreeName],
+                        skills: [...profile.q.primaryRoles, 'Gestion de projet', 'Analyse'], tools: ['Excel'],
+                        langs: profile.q.languages.map(l => `${l.lang} (${l.level})`),
+                        diag: { strengths:['Positionnement clair'], weaknesses:['Quantifier vos résultats réels'], highlights:['Expérience principale en haut'], missingSkills:['Vérifier outils des offres'], missingKeywords:['Mots-clés métier si maîtrisés'], weakPhrasing:['Utiliser verbes d’action'], inconsistencies:['RAS'], quantify:['Volumes / budgets gérés'], priorities:['Confirmer les données détectées'] }
+                      });
+                      notify('CV importé et analysé. Merci de confirmer les infos extraites.');
+                    }} />
+                  </label>
+                  {profile.cv && <button onClick={() => { patchCV(null); notify('CV supprimé.'); }} className="px-3 py-2 rounded-lg bg-rose-600 text-white text-sm cursor-pointer">Supprimer</button>}
+                </div>
+              </div>
+              {cvError && <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm">{cvError}</div>}
+              {profile.cv ? (
+                <div className="grid lg:grid-cols-2 gap-5 text-sm">
+                  <div className="bg-white p-6 rounded-xl border space-y-3">
+                    <div className="flex justify-between items-center">
+                      <div><p className="font-bold">{profile.cv.fileName}</p><p className="text-xs text-slate-500">{profile.cv.format} • {profile.cv.sizeKb} Ko • {profile.cv.analyzedAt}</p></div>
+                      {profile.cv.confirmed ? <Badge tone="emerald">Confirmé</Badge> : <button onClick={() => { patchCV({ ...profile.cv, confirmed: true }); notify('Informations confirmées.'); }} className="px-3 py-1.5 rounded bg-emerald-600 text-white text-xs cursor-pointer">Confirmer</button>}
+                    </div>
+                    <button onClick={() => setCvEditing(!cvEditing)} className="px-3 py-1 border rounded text-xs cursor-pointer">{cvEditing ? 'Fermer édition' : 'Corriger les données extraites'}</button>
+                    {cvEditing ? (
+                      <div className="space-y-2">
+                        <label className="block text-xs">Compétences (virgules)<input className="w-full border rounded p-2 mt-1" value={profile.cv.skills.join(', ')} onChange={e => patchCV({ ...profile.cv, skills: split(e.target.value) })} /></label>
+                        <label className="block text-xs">Outils (virgules)<input className="w-full border rounded p-2 mt-1" value={profile.cv.tools.join(', ')} onChange={e => patchCV({ ...profile.cv, tools: split(e.target.value) })} /></label>
+                      </div>
+                    ) : (
+                      <div className="space-y-2 text-xs">
+                        <p><strong>Séniorité :</strong> {profile.cv.seniority}</p>
+                        <p><strong>Formation :</strong> {profile.cv.education.join(', ')}</p>
+                        <p><strong>Expériences :</strong> {profile.cv.experiences.join(' • ')}</p>
+                        <p><strong>Compétences :</strong> {profile.cv.skills.join(', ')}</p>
+                        <p><strong>Outils & Langues :</strong> {profile.cv.tools.join(', ')} | {profile.cv.langs.join(', ')}</p>
+                      </div>
+                    )}
+                  </div>
+                  <div className="bg-white p-6 rounded-xl border space-y-2.5 text-xs">
+                    <h2 className="font-bold text-base">Diagnostic du profil ({completionScore(profile)} %)</h2>
+                    <p><strong className="text-emerald-800">Forces :</strong> {profile.cv.diag.strengths.join(' • ')}</p>
+                    <p><strong className="text-amber-800">Points faibles :</strong> {profile.cv.diag.weaknesses.join(' • ')}</p>
+                    <p><strong>À valoriser :</strong> {profile.cv.diag.highlights.join(' • ')}</p>
+                    <p><strong>Éléments à quantifier :</strong> {profile.cv.diag.quantify.join(' • ')}</p>
+                    <p><strong>Formulations faibles :</strong> {profile.cv.diag.weakPhrasing.join(' • ')}</p>
+                    <p><strong>Mots-clés / compétences absents :</strong> {profile.cv.diag.missingSkills.join(', ')} ({profile.cv.diag.missingKeywords.join(', ')})</p>
+                    <p><strong>Cohérence :</strong> {profile.cv.diag.inconsistencies.join(' • ')}</p>
+                    <p className="p-2.5 rounded bg-indigo-50 border border-indigo-200"><strong>Priorités :</strong> {profile.cv.diag.priorities.join(' • ')}</p>
+                  </div>
+                </div>
+              ) : <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm">Importez un CV PDF ou DOCX pour obtenir son analyse et son diagnostic.</div>}
+            </div>
+          )}
+
+          {/* 5. RECHERCHE D'OFFRES */}
+          {tab === 'search' && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap justify-between items-center gap-2">
+                <div><h1 className="text-2xl font-bold">Offres d’emploi vérifiées</h1><p className="text-xs text-slate-500">Dernière mise à jour : aujourd’hui 16h30 • Sources ATS/APIs autorisées (simulées)</p></div>
+                <div className="flex gap-2">
+                  {compare.length > 0 && <button onClick={() => setCompareModal(true)} className="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-medium cursor-pointer">Comparer ({compare.length}/3)</button>}
+                  <button onClick={() => { setAlerts(al => [{ id: 'al-' + Date.now(), title: `Alerte créée : ${query || fContract || 'Ma recherche'}`, desc: 'Notification dès qu’une offre dépasse votre seuil.', type: 'Nouvelle offre', date: 'À l’instant', read: false }, ...al]); notify('Alerte sauvegardée.'); }} className="px-3 py-1.5 rounded-lg border bg-white text-xs cursor-pointer">Créer une alerte</button>
+                </div>
+              </div>
+
+              <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input className="flex-1 border rounded-lg px-3 py-2 text-sm" placeholder='Ex : "Je cherche un stage de 6 mois en finance à Londres, à partir de septembre, dans une entreprise internationale."' value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => e.key === 'Enter' && applyNL()} />
+                  <button onClick={applyNL} className="px-4 py-2 rounded-lg bg-[#0F1E3A] text-white text-sm cursor-pointer">Analyser & Chercher</button>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+                  <select className="border rounded-lg p-2" value={fContract} onChange={e => setFContract(e.target.value)}><option value="">Tous contrats</option>{CONTRACTS.map(c => <option key={c}>{c}</option>)}</select>
+                  <input className="border rounded-lg p-2" placeholder="Ville (Paris, Londres...)" value={fCity} onChange={e => setFCity(e.target.value)} />
+                  <select className="border rounded-lg p-2" value={fSector} onChange={e => setFSector(e.target.value)}><option value="">Tous secteurs</option>{['E-commerce','Technologie / SaaS','Luxe & Retail','Banque & Finance','Santé / MedTech','FinTech','CleanTech','Médias'].map(s => <option key={s}>{s}</option>)}</select>
+                  <select className="border rounded-lg p-2" value={fRemote} onChange={e => setFRemote(e.target.value)}><option value="">Mode travail</option><option>Hybride</option><option>Présentiel</option><option>Full remote</option></select>
+                  <select className="border rounded-lg p-2" value={fMinScore} onChange={e => setFMinScore(Number(e.target.value))}><option value={0}>Score : Tous</option><option value={60}>Score ≥ 60%</option><option value={75}>Score ≥ 75%</option><option value={85}>Score ≥ 85%</option></select>
+                  <select className="border rounded-lg p-2 font-medium" value={sortBy} onChange={e => setSortBy(e.target.value)}><option value="relevance">Tri : Pertinence</option><option value="screening">Tri : Screening</option><option value="date">Tri : Date</option><option value="salary">Tri : Salaire</option><option value="company">Tri : Entreprise</option></select>
+                </div>
+                <div className="flex flex-wrap justify-between items-center gap-2 text-xs">
+                  <div className="flex gap-3">
+                    <label className="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked={fSpontOnly} onChange={e => setFSpontOnly(e.target.checked)} /> Spontanée possible</label>
+                    <label className="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked={showExpired} onChange={e => setShowExpired(e.target.checked)} /> Afficher les 5 expirées</label>
+                  </div>
+                  <span className="font-semibold">{searchResults.length} résultat(s)</span>
+                </div>
+                {(fContract || fCity || fSector || fRemote || fMinScore > 0 || fSpontOnly) && (
+                  <div className="flex flex-wrap gap-1.5 text-xs">
+                    {fContract && <button onClick={() => setFContract('')} className="px-2 py-0.5 rounded-full bg-slate-100 cursor-pointer">Contrat : {fContract} ×</button>}
+                    {fCity && <button onClick={() => setFCity('')} className="px-2 py-0.5 rounded-full bg-slate-100 cursor-pointer">Ville : {fCity} ×</button>}
+                    {fSector && <button onClick={() => setFSector('')} className="px-2 py-0.5 rounded-full bg-slate-100 cursor-pointer">Secteur : {fSector} ×</button>}
+                    {fRemote && <button onClick={() => setFRemote('')} className="px-2 py-0.5 rounded-full bg-slate-100 cursor-pointer">Mode : {fRemote} ×</button>}
+                    {fMinScore > 0 && <button onClick={() => setFMinScore(0)} className="px-2 py-0.5 rounded-full bg-slate-100 cursor-pointer">Score ≥ {fMinScore}% ×</button>}
+                    {fSpontOnly && <button onClick={() => setFSpontOnly(false)} className="px-2 py-0.5 rounded-full bg-slate-100 cursor-pointer">Spontanée ×</button>}
+                  </div>
+                )}
+              </div>
+
+              {searchResults.length === 0 ? (
+                <div className="p-6 bg-white rounded-xl border text-center text-sm text-slate-600">Aucune offre ne correspond à ces critères. Supprimez un filtre actif.</div>
+              ) : (
+                <div className="grid md:grid-cols-2 gap-4">
+                  {searchResults.map(({ j, m: jm }) => (
+                    <div key={j.id} className={`bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between gap-3 ${j.status === 'Expirée' ? 'opacity-70 bg-slate-50' : ''}`}>
+                      <div className="space-y-2.5">
+                        <div className="flex justify-between gap-2">
+                          <div className="flex gap-2.5">
+                            <div className="w-9 h-9 rounded-lg bg-[#0F1E3A] text-white font-bold text-xs flex items-center justify-center shrink-0">{j.logo}</div>
+                            <div><h2 className="font-semibold text-sm">{j.title}</h2><p className="text-xs text-slate-600">{j.company} • {j.city}, {j.country}</p></div>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <Badge tone={jm.score >= 80 ? 'emerald' : 'violet'}>{jm.score} %</Badge>
+                            <p className="text-[11px] text-slate-500 mt-1">{jm.screening !== null ? `Screening : ${jm.screening}%` : 'Données insuff.'}</p>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          <Badge tone="navy">{j.contract}{j.dur ? ` • ${j.dur} mois` : ''}</Badge>
+                          {j.salary && <Badge>{j.salary}</Badge>}
+                          {j.isNew && j.status !== 'Expirée' && <Badge tone="violet">Nouvelle</Badge>}
+                          {j.status === 'Expirée' && <Badge tone="rose">Expirée</Badge>}
+                          {j.verified ? <Badge tone="emerald">Source vérifiée</Badge> : <Badge tone="amber">Vérif. partielle</Badge>}
+                          {j.incomplete && <Badge tone="amber">Infos incomplètes</Badge>}
+                          {j.spont && <Badge tone="violet">Spontanée possible</Badge>}
+                          {j.dupes.length > 0 && <Badge>+{j.dupes.length} source fusionnée</Badge>}
+                        </div>
+                        <p className="text-[11px] text-slate-500">Source : {j.source} • Publiée {j.pub} • Vérifiée {j.verif}</p>
+                      </div>
+                      <div className="flex flex-wrap justify-between items-center gap-1.5 pt-2.5 border-t text-xs">
+                        <button onClick={() => { setSelOfferId(j.id); setTab('detail'); setDraft(''); setPrepKind(''); }} className="px-3 py-1.5 rounded-lg bg-[#0F1E3A] text-white cursor-pointer">Voir l’offre</button>
+                        <div className="flex gap-1">
+                          <button onClick={() => setSaved(s => s.includes(j.id) ? s.filter(x => x !== j.id) : [...s, j.id])} className="px-2.5 py-1.5 rounded-lg border cursor-pointer">{saved.includes(j.id) ? 'Sauvegardée' : 'Sauvegarder'}</button>
+                          <button onClick={() => setCompare(c => c.includes(j.id) ? c.filter(x => x !== j.id) : c.length < 3 ? [...c, j.id] : c)} className="px-2.5 py-1.5 rounded-lg border cursor-pointer">{compare.includes(j.id) ? '✓ Comp.' : 'Comparer'}</button>
+                          <button onClick={() => setHideTarget(j)} className="px-2 py-1.5 rounded-lg border text-slate-600 cursor-pointer">Masquer</button>
+                          <button onClick={() => setReportTarget(j)} className="px-2 py-1.5 rounded-lg border text-slate-600 cursor-pointer">Signaler</button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 6. FICHE DÉTAILLÉE D'OFFRE (A-J + 9 ÉTAPES + CHECKLIST) */}
+          {tab === 'detail' && (
+            <div className="space-y-5">
+              <div className="flex justify-between items-center text-xs">
+                <button onClick={() => setTab('search')} className="text-slate-700 hover:underline cursor-pointer">← Retour aux offres</button>
+                <span className="text-slate-500">Détectée : {offer.det} • Publiée sur CareerFlow : {offer.pubCF}</span>
+              </div>
+
+              {/* A. En-tête */}
+              <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-3">
+                {offer.incomplete && <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">Certaines informations n’ont pas pu être vérifiées sur la source originale.</div>}
+                {offer.status === 'Expirée' && <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-900">Offre expirée sur la source originale ({offer.verif}).</div>}
+                <div className="flex flex-wrap justify-between items-start gap-4">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap gap-1.5"><Badge tone={offer.status==='Active'?'emerald':offer.status==='Expirée'?'rose':'amber'}>{offer.status}</Badge><Badge tone="navy">{offer.contract}</Badge><Badge>{offer.source}</Badge></div>
+                    <h1 className="text-2xl font-bold">{offer.title}</h1>
+                    <p className="text-sm text-slate-700">{offer.company} ({offer.size}) • {offer.realLoc} • {offer.salary || 'Rémunération non communiquée'}</p>
+                    <p className="text-xs text-slate-500">Publiée le {offer.pub} • Dernière vérification : {offer.verif}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    <button disabled={offer.status==='Expirée'} onClick={() => setApplyStep(1)} className="px-4 py-2 rounded-lg bg-[#0F1E3A] text-white font-medium cursor-pointer disabled:opacity-40">Postuler</button>
+                    <button onClick={() => setSaved(s => s.includes(offer.id) ? s.filter(x => x !== offer.id) : [...s, offer.id])} className="px-3 py-2 rounded-lg border cursor-pointer">{saved.includes(offer.id) ? 'Sauvegardée' : 'Sauvegarder'}</button>
+                    <button onClick={() => { upsertApp({}); notify('Offre ajoutée au suivi Kanban.'); }} className="px-3 py-2 rounded-lg border cursor-pointer">Ajouter au suivi</button>
+                  </div>
+                </div>
+              </div>
+
+              {/* B, D, E */}
+              <div className="grid lg:grid-cols-3 gap-4 text-xs">
+                <div className="bg-white p-5 rounded-xl border space-y-2">
+                  <h2 className="font-bold text-sm">Résumé rapide</h2>
+                  <p className="text-slate-700">{offer.summary}</p>
+                  <ul className="list-disc pl-4 text-slate-600 space-y-1">
+                    <li>Prochaine action : {offerMatch.miss.length ? 'Vérifier les compétences manquantes' : 'Préparer lettre et postuler'}</li>
+                    <li>Vigilance : {offerMatch.missing[0] || 'Aucun frein majeur'}</li>
+                    <li>Langues : {offer.reqLangs.join(', ')}</li>
+                  </ul>
+                </div>
+                <div className="bg-white p-5 rounded-xl border space-y-2">
+                  <div className="flex justify-between"><h2 className="font-bold text-sm">Compatibilité</h2><Badge tone="emerald">Confiance : {offerMatch.confidence}</Badge></div>
+                  <p className="text-lg font-bold text-[#0F1E3A]">Votre profil correspond à {offerMatch.score} % à cette offre.</p>
+                  {offerMatch.matching.map(x => <p key={x} className="text-emerald-800">✓ {x}</p>)}
+                  {offerMatch.missing.map(x => <p key={x} className="text-amber-800">! {x}</p>)}
+                  {offerMatch.uncertain.map(x => <p key={x} className="text-slate-600">? {x}</p>)}
+                </div>
+                <div className="bg-white p-5 rounded-xl border space-y-2">
+                  <div className="flex justify-between"><h2 className="font-bold text-sm">Probabilité indicative de screening</h2>{offerMatch.level && <Badge tone="violet">{offerMatch.level}</Badge>}</div>
+                  {offerMatch.insufficient ? (
+                    <p className="p-2.5 rounded bg-amber-50 border border-amber-200 text-amber-900">Nous ne disposons pas de suffisamment d’informations fiables pour calculer une estimation précise.</p>
+                  ) : (
+                    <p className="text-lg font-bold text-violet-800">Probabilité indicative de passer le premier screening : {offerMatch.screening} %.</p>
+                  )}
+                  <p className="p-2 rounded bg-slate-50 border text-[11px] text-slate-600">Cette estimation est indicative. Elle est basée sur la comparaison entre votre profil, votre CV et les critères visibles de l’offre. Elle ne prédit pas la décision du recruteur et ne garantit ni un entretien ni une embauche.</p>
+                </div>
+              </div>
+
+              {/* C & F */}
+              <div className="grid lg:grid-cols-2 gap-4 text-xs">
+                <div className="bg-white p-5 rounded-xl border space-y-2">
+                  <div className="flex justify-between items-center"><h2 className="font-bold text-sm">Description (source préservée)</h2><a href={offer.url} target="_blank" rel="noreferrer" className="text-indigo-700 underline">Lien original ↗</a></div>
+                  <p><strong>Missions :</strong> {offer.missions.join(' • ')}</p>
+                  <p><strong>Responsabilités :</strong> {offer.resp.join(' • ')}</p>
+                  <p><strong>Équipe :</strong> {offer.team} • <strong>Outils :</strong> {offer.tools.join(', ')}</p>
+                  <p><strong>Environnement :</strong> {offer.env} • <strong>Conditions :</strong> {offer.cond}</p>
+                  <p><strong>Requises :</strong> {offer.skills.join(', ')} {offer.nice.length ? `• Appréciées : ${offer.nice.join(', ')}` : ''}</p>
+                </div>
+                <div className="bg-white p-5 rounded-xl border space-y-2">
+                  <h2 className="font-bold text-sm">Comparaison avec votre CV</h2>
+                  <p><strong>Compétences couvertes :</strong> {offerMatch.cov.join(', ') || 'Aucune'}</p>
+                  <p><strong>Expériences à mettre en avant :</strong> {profile.cv?.diag.highlights.join(' • ') || 'Importez un CV'}</p>
+                  <p><strong>À quantifier :</strong> {profile.cv?.diag.quantify.join(' • ') || 'Volumes/résultats réels'}</p>
+                  <div className="p-2.5 rounded bg-slate-50 border"><strong>À ajouter UNIQUEMENT si réellement maîtrisées :</strong> {offerMatch.miss.concat(offer.nice).join(', ') || 'Tout est couvert'}</div>
+                </div>
+              </div>
+
+              {/* G. Studio de préparation */}
+              <div className="bg-white p-6 rounded-xl border space-y-3">
+                <div className="flex flex-wrap justify-between items-center gap-2">
+                  <h2 className="font-bold text-base">Préparation de candidature</h2>
+                  <div className="flex flex-wrap gap-1">{TONES.map(t => <button key={t} onClick={() => setTone(t)} className={`px-2.5 py-1 rounded text-xs border cursor-pointer ${tone === t ? 'bg-[#0F1E3A] text-white' : 'bg-white'}`}>{t}</button>)}</div>
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  {[['cv','Adapter mon CV'],['letter','Générer une lettre'],['email','Préparer un e-mail'],['networking','Message de networking'],['interview','Réponses d’entretien']].map(([k, lbl]) => (
+                    <button key={k} onClick={() => { if (draft && prepKind === k) setPrevDraft(draft); else setPrevDraft(''); setPrepKind(k); setDraft(genPrep(k, tone, profile, offer, offerMatch)); }} className="px-3 py-1.5 rounded-lg border hover:bg-slate-50 cursor-pointer">{lbl}</button>
+                  ))}
+                  <button onClick={() => { upsertApp({}); notify('Checklist initialisée dans le suivi.'); }} className="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 cursor-pointer">Créer ma checklist</button>
+                </div>
+                {prepKind && (
+                  <div className="space-y-2">
+                    <textarea rows={7} className="w-full border rounded-xl p-3 text-xs font-mono bg-slate-50" value={draft} onChange={e => setDraft(e.target.value)} />
+                    <div className="flex flex-wrap gap-2 text-xs">
+                      <button onClick={() => { navigator.clipboard?.writeText(draft); notify('Copié.'); }} className="px-3 py-1.5 border rounded-lg cursor-pointer">Copier</button>
+                      <button onClick={() => { const b=new Blob([draft],{type:'text/plain'}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download=`CareerFlow_${prepKind}.txt`; a.click(); }} className="px-3 py-1.5 border rounded-lg cursor-pointer">Télécharger (.txt)</button>
+                      <button onClick={() => { setPrevDraft(draft); setDraft(genPrep(prepKind, tone, profile, offer, offerMatch)); }} className="px-3 py-1.5 border rounded-lg cursor-pointer">Régénérer</button>
+                      {prevDraft && <button onClick={() => setShowPrevCompare(!showPrevCompare)} className="px-3 py-1.5 border rounded-lg cursor-pointer">Comparer ancienne version</button>}
+                      <button onClick={() => { upsertApp({ status: 'Prête à envoyer' }); notify('Enregistré dans le suivi.'); }} className="px-3 py-1.5 bg-[#0F1E3A] text-white rounded-lg cursor-pointer">Enregistrer</button>
+                    </div>
+                    {showPrevCompare && prevDraft && <div className="grid sm:grid-cols-2 gap-2 p-3 bg-slate-100 rounded-lg text-xs"><pre className="whitespace-pre-wrap">{prevDraft}</pre><pre className="whitespace-pre-wrap">{draft}</pre></div>}
+                  </div>
+                )}
+              </div>
+
+              {/* H & I & Checklist & J */}
+              <div className="grid lg:grid-cols-2 gap-4 text-xs">
+                <div className="bg-white p-5 rounded-xl border space-y-2">
+                  <div className="flex justify-between items-center"><h2 className="font-bold text-sm">Contacts publics simulés</h2><Badge>Aucune automatisation LinkedIn</Badge></div>
+                  {CONTACTS.filter(c => c.offerId === offer.id).length === 0 ? (
+                    <p className="text-slate-600">Nous n’avons pas trouvé de contact public suffisamment fiable pour cette offre.</p>
+                  ) : CONTACTS.filter(c => c.offerId === offer.id).map(c => (
+                    <div key={c.id} className="p-3 rounded-lg bg-slate-50 border space-y-1">
+                      <div className="flex justify-between"><Badge tone="violet">{c.cat}</Badge><span>Accès : {c.access}</span></div>
+                      <p className="font-bold text-sm">{c.name} — {c.role} ({c.loc})</p>
+                      <p className="text-slate-500">Source : {c.src} • <a href={c.url} target="_blank" rel="noreferrer" className="underline text-indigo-700">Lien public ↗</a></p>
+                      <p><strong>Pertinence :</strong> {c.why}</p>
+                      <button onClick={() => { navigator.clipboard?.writeText(c.msg); notify('Message copié.'); }} className="px-2.5 py-1 border rounded bg-white cursor-pointer">Copier message suggéré</button>
+                    </div>
+                  ))}
+                </div>
+                <div className="bg-white p-5 rounded-xl border space-y-3">
+                  <h2 className="font-bold text-sm">Checklist de candidature ({(existingApp?.checklist || DEFAULT_CHECKLIST()).filter(c => c.done).length}/12)</h2>
+                  <div className="grid sm:grid-cols-2 gap-1.5">
+                    {(existingApp?.checklist || DEFAULT_CHECKLIST()).map(ck => (
+                      <label key={ck.id} className="flex items-center gap-2 p-1.5 rounded border hover:bg-slate-50 cursor-pointer">
+                        <input type="checkbox" checked={ck.done} onChange={() => {
+                          const list = (existingApp?.checklist || DEFAULT_CHECKLIST()).map(x => x.id === ck.id ? { ...x, done: !x.done } : x);
+                          upsertApp({ checklist: list });
+                        }} />
+                        <span className={ck.done ? 'line-through text-slate-400' : ''}>{ck.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {offer.spont && offer.spontInfo && (
+                    <div className="p-3 rounded-lg bg-violet-50 border border-violet-200 space-y-1">
+                      <p className="font-semibold text-violet-900">Candidature spontanée acceptée (Fiabilité : {offer.spontInfo.reliability})</p>
+                      <p>{offer.spontInfo.tips}</p>
+                      <a href={offer.spontInfo.url} target="_blank" rel="noreferrer" className="underline text-indigo-700">Portail officiel ↗</a>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="bg-white p-5 rounded-xl border space-y-3">
+                <h2 className="font-bold">Que voulez-vous faire maintenant ?</h2>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <button disabled={offer.status==='Expirée'} onClick={() => setApplyStep(1)} className="px-4 py-2 rounded-lg bg-[#0F1E3A] text-white cursor-pointer disabled:opacity-40">Postuler maintenant</button>
+                  <button onClick={() => { setPrepKind('cv'); setDraft(genPrep('cv', tone, profile, offer, offerMatch)); }} className="px-3 py-2 rounded-lg border cursor-pointer">Adapter mon CV d’abord</button>
+                  <button onClick={() => { setSaved(s => s.includes(offer.id) ? s : [...s, offer.id]); notify('Offre sauvegardée.'); }} className="px-3 py-2 rounded-lg border cursor-pointer">Sauvegarder pour plus tard</button>
+                  <button onClick={() => { upsertApp({ status: 'Relance prévue', followUpDate: applyFollowUp }); notify('Rappel programmé.'); }} className="px-3 py-2 rounded-lg border cursor-pointer">Demander un rappel</button>
+                  <button onClick={() => { setHidden(h => [...h, offer.id]); setTab('search'); notify('Offre ignorée.'); }} className="px-3 py-2 rounded-lg text-slate-600 border cursor-pointer">Ignorer</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 7. SUIVI KANBAN & CALENDRIER */}
+          {tab === 'tracker' && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap justify-between items-center gap-2">
+                <div><h1 className="text-2xl font-bold">Suivi des candidatures ({apps.length})</h1><p className="text-xs text-slate-600">12 statuts • Rappels intelligents modifiables</p></div>
+                <div className="flex gap-2 text-xs">
+                  <button onClick={() => setTrackerMode('kanban')} className={`px-3 py-1.5 rounded-lg border cursor-pointer ${trackerMode==='kanban'?'bg-[#0F1E3A] text-white':'bg-white'}`}>Vue Kanban</button>
+                  <button onClick={() => setTrackerMode('calendar')} className={`px-3 py-1.5 rounded-lg border cursor-pointer ${trackerMode==='calendar'?'bg-[#0F1E3A] text-white':'bg-white'}`}>Vue Calendrier</button>
+                </div>
+              </div>
+
+              {trackerMode === 'kanban' ? (
+                <div className="flex gap-3 overflow-x-auto pb-4">
+                  {KANBAN.map(st => {
+                    const col = apps.filter(a => a.status === st);
+                    return (
+                      <div key={st} className="min-w-[245px] max-w-[245px] bg-slate-100 rounded-xl p-3 border space-y-2">
+                        <div className="flex justify-between text-xs font-bold"><span>{st}</span><Badge>{col.length}</Badge></div>
+                        {col.length === 0 ? <p className="text-xs text-slate-400 italic py-3 text-center">Vide</p> : col.map(a => (
+                          <div key={a.id} className="bg-white p-3 rounded-lg border space-y-1.5 text-xs">
+                            <p className="font-semibold">{a.roleTitle}</p>
+                            <p className="text-slate-600">{a.company} • {a.source}</p>
+                            {a.followUpDate && <Badge tone="amber">Relance : {a.followUpDate}</Badge>}
+                            <p className="p-1.5 rounded bg-slate-50 border text-[11px]"><strong>Action :</strong> {a.nextAction}</p>
+                            <select className="w-full border rounded p-1 text-[11px]" value={a.status} onChange={e => {
+                              const nextS = e.target.value;
+                              setApps(prev => prev.map(x => x.id === a.id ? { ...x, status: nextS, history: [...x.history, { date: new Date().toLocaleDateString('fr-FR'), note: `-> ${nextS}` }] } : x));
+                              notify(`Statut mis à jour : ${nextS}`);
+                            }}>{KANBAN.map(s => <option key={s}>{s}</option>)}</select>
+                            <div className="flex gap-1">
+                              <button onClick={() => setSelApp(a)} className="flex-1 py-1 border rounded cursor-pointer">Notes & Rappel</button>
+                              <button onClick={() => { setSelOfferId(a.offerId); setTab('detail'); }} className="px-2 py-1 border rounded cursor-pointer">Offre</button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="bg-white p-5 rounded-xl border space-y-2 text-sm">
+                  <h2 className="font-bold">Calendrier des entretiens, tests et relances</h2>
+                  {apps.filter(a => a.followUpDate || a.interviewDate).map(a => (
+                    <div key={a.id} className="p-3 rounded-lg border flex flex-wrap justify-between items-center gap-2 text-xs">
+                      <div className="flex items-center gap-2">
+                        {a.interviewDate && <Badge tone="violet">Entretien/Test : {a.interviewDate}</Badge>}
+                        {a.followUpDate && <Badge tone="amber">Relance : {a.followUpDate}</Badge>}
+                        <span><strong>{a.company}</strong> — {a.roleTitle}</span>
+                      </div>
+                      <button onClick={() => setSelApp(a)} className="px-2.5 py-1 border rounded cursor-pointer">Modifier</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 8. SPONTANÉES */}
+          {tab === 'spontaneous' && (
+            <div className="space-y-4">
+              <h1 className="text-2xl font-bold">Entreprises acceptant les candidatures spontanées</h1>
+              <div className="grid md:grid-cols-2 gap-4 text-xs">
+                {SPONTANEOUS.map(c => (
+                  <div key={c.id} className="bg-white p-5 rounded-xl border space-y-2">
+                    <div className="flex justify-between"><h2 className="font-bold text-base">{c.name}</h2><Badge tone="emerald">Pertinence {profile.q.desiredSectors.some(s => c.sector.includes(s.split(' ')[0])) ? '88' : '70'} %</Badge></div>
+                    <p className="text-slate-600">{c.sector} • {c.size} • {c.loc}</p>
+                    <div className="flex flex-wrap gap-1">{c.profiles.map(p => <Badge key={p}>{p}</Badge>)}</div>
+                    <p><strong>Conseil :</strong> {c.tips}</p>
+                    <div className="flex flex-wrap justify-between items-center pt-2 border-t text-slate-500">
+                      <span>Vérifié le {c.verif} {c.email && `• ${c.email}`}</span>
+                      <a href={c.url} target="_blank" rel="noreferrer" className="text-indigo-700 font-semibold underline">Portail officiel ↗</a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 9. ASSISTANT IA */}
+          {tab === 'assistant' && (
+            <div className="grid lg:grid-cols-3 gap-4">
+              <div className="bg-white p-4 rounded-xl border space-y-2">
+                <div className="flex justify-between items-center"><h2 className="font-bold text-sm">5 Conversations démo</h2><button onClick={() => { const id = 't-' + Date.now(); setThreads(ts => [{ id, title: 'Nouvelle discussion', msgs: [{ u: 'ai', t: 'Bonjour ! Comment puis-je vous aider sur votre recherche ?' }] }, ...ts]); setActiveTh(id); }} className="px-2 py-1 border rounded text-xs cursor-pointer">+ Nouveau</button></div>
+                {threads.map(t => <button key={t.id} onClick={() => setActiveTh(t.id)} className={`w-full text-left p-2.5 rounded-lg text-xs cursor-pointer ${activeTh === t.id ? 'bg-[#0F1E3A] text-white' : 'bg-slate-50 border'}`}>{t.title}</button>)}
+              </div>
+              <div className="lg:col-span-2 bg-white p-5 rounded-xl border flex flex-col justify-between min-h-[380px] space-y-3">
+                <div className="space-y-2.5 text-sm overflow-y-auto max-h-[320px]">
+                  {(threads.find(t => t.id === activeTh) || threads[0]).msgs.map((mg, i) => (
+                    <div key={i} className={`p-3 rounded-xl max-w-[85%] ${mg.u === 'user' ? 'ml-auto bg-[#0F1E3A] text-white' : 'bg-slate-100 text-slate-800'}`}>{mg.t}</div>
+                  ))}
+                </div>
+                <div className="flex gap-2 pt-2 border-t">
+                  <input className="flex-1 border rounded-lg px-3 py-2 text-sm" placeholder="Posez une question sur votre CV, une offre, un entretien..." value={chatIn} onChange={e => setChatIn(e.target.value)} onKeyDown={e => {
+                    if (e.key === 'Enter' && chatIn.trim()) {
+                      const txt = chatIn.trim(); setChatIn('');
+                      setThreads(ts => ts.map(t => t.id === activeTh ? { ...t, msgs: [...t.msgs, { u: 'user', t: txt }, { u: 'ai', t: `Selon votre projet (${profile.q.primaryRoles.join(', ')}), concentrez-vous sur les offres actives >80 % et n’ajoutez dans votre CV que vos résultats vérifiables.` }] } : t));
+                    }
+                  }} />
+                  <button onClick={() => {
+                    if (!chatIn.trim()) return;
+                    const txt = chatIn.trim(); setChatIn('');
+                    setThreads(ts => ts.map(t => t.id === activeTh ? { ...t, msgs: [...t.msgs, { u: 'user', t: txt }, { u: 'ai', t: `Selon votre projet (${profile.q.primaryRoles.join(', ')}), concentrez-vous sur les offres actives >80 % et n’ajoutez dans votre CV que vos résultats vérifiables.` }] } : t));
+                  }} className="px-4 py-2 bg-[#0F1E3A] text-white rounded-lg text-sm cursor-pointer">Envoyer</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 10. ALERTES & E-MAILS */}
+          {tab === 'alerts' && (
+            <div className="space-y-5">
+              <h1 className="text-2xl font-bold">Alertes & Préférences e-mails</h1>
+              <div className="grid lg:grid-cols-2 gap-4 text-xs">
+                <div className="bg-white p-5 rounded-xl border space-y-2.5">
+                  <h2 className="font-bold text-sm">Alertes récentes ({alerts.length})</h2>
+                  {alerts.map(a => (
+                    <div key={a.id} className="p-3 rounded-lg bg-slate-50 border flex justify-between items-start gap-2">
+                      <div><p className="font-semibold">{a.title}</p><p className="text-slate-600">{a.desc}</p><span className="text-[11px] text-slate-400">{a.date}</span></div>
+                      {a.offerId && <button onClick={() => { setSelOfferId(a.offerId); setTab('detail'); }} className="px-2.5 py-1 border rounded bg-white cursor-pointer">Voir</button>}
+                    </div>
+                  ))}
+                </div>
+                <div className="bg-white p-5 rounded-xl border space-y-3">
+                  <div className="flex justify-between"><h2 className="font-bold text-sm">Consentement & Préférences e-mails</h2><Badge tone={emailPrefs.consent ? 'emerald' : 'amber'}>{emailPrefs.consent ? 'Consentement donné' : 'Consentement requis'}</Badge></div>
+                  <label className="flex items-start gap-2 p-3 rounded-lg bg-slate-50 border cursor-pointer">
+                    <input type="checkbox" checked={emailPrefs.consent} onChange={e => {
+                      const ok = e.target.checked;
+                      setEmailPrefs({ ...emailPrefs, consent: ok });
+                      setConsents(cs => [{ id: 'c-' + Date.now(), action: 'E-mails CareerFlow (simulés)', ok, at: new Date().toLocaleString('fr-FR') }, ...cs]);
+                      notify(ok ? 'Consentement e-mail enregistré.' : 'Désabonnement effectif.');
+                    }} />
+                    <span>J’accepte explicitement de recevoir les e-mails de veille CareerFlow (modifiables et désactivables en 1 clic).</span>
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label>Adresse<input className="w-full border rounded p-2 mt-1" value={emailPrefs.addr} onChange={e => setEmailPrefs({ ...emailPrefs, addr: e.target.value })} /></label>
+                    <label>Score min (%)<input type="number" className="w-full border rounded p-2 mt-1" value={emailPrefs.minScore} onChange={e => setEmailPrefs({ ...emailPrefs, minScore: Number(e.target.value) })} /></label>
+                    <label>Fréquence<select className="w-full border rounded p-2 mt-1" value={emailPrefs.freq} onChange={e => setEmailPrefs({ ...emailPrefs, freq: e.target.value })}><option>Quotidien</option><option>Hebdomadaire</option><option>Immédiat</option></select></label>
+                    <label>Heure / Max sem.<div className="flex gap-1 mt-1"><input type="time" className="border rounded p-2 flex-1" value={emailPrefs.hour} onChange={e => setEmailPrefs({ ...emailPrefs, hour: e.target.value })} /><input type="number" className="border rounded p-2 w-14" value={emailPrefs.maxWeek} onChange={e => setEmailPrefs({ ...emailPrefs, maxWeek: Number(e.target.value) })} /></div></label>
+                  </div>
+                  <button disabled={!emailPrefs.consent} onClick={() => setEmailPreviewOpen(true)} className="px-4 py-2 rounded-lg bg-[#0F1E3A] text-white cursor-pointer disabled:opacity-40">Aperçu avant envoi simulé</button>
+                </div>
+              </div>
+              <div className="bg-white p-5 rounded-xl border space-y-2 text-xs">
+                <h2 className="font-bold text-sm">Historique des e-mails simulés ({emails.length})</h2>
+                <div className="grid md:grid-cols-2 gap-2">{emails.map(e => <div key={e.id} className="p-3 rounded-lg border"><p className="font-semibold">{e.subject}</p><p className="text-slate-600">{e.preview} ({e.date})</p></div>)}</div>
+              </div>
+            </div>
+          )}
+
+          {/* 11. VEILLE & ADMIN */}
+          {tab === 'admin' && (
+            <div className="space-y-5">
+              <div className="flex flex-wrap justify-between items-center gap-2">
+                <div><h1 className="text-2xl font-bold">Veille marché & Monitoring (Admin)</h1><p className="text-xs text-slate-600">Synchronisation multi-sources, déduplication et résilience isolée</p></div>
+                <button onClick={() => {
+                  const now = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                  setSources(ss => ss.map(s => s.status === 'Source indisponible' ? s : { ...s, last: now, det: s.det + 2, pub: s.pub + 1 }));
+                  setLogs(ls => [{ id: 'l-' + Date.now(), time: now, src: 'Cycle global', lvl: 'INFO', msg: '5 sources synchronisées ; 1 source en erreur isolée sans blocage.' }, ...ls]);
+                  notify('Synchronisation exécutée avec résilience.');
+                }} className="px-4 py-2 rounded-lg bg-[#0F1E3A] text-white text-xs cursor-pointer">Lancer une synchronisation</button>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+                <div className="bg-white p-3 rounded-xl border"><p className="text-xl font-bold">{sources.reduce((a,s)=>a+s.det,0)}</p><p className="text-xs text-slate-500">Détectées</p></div>
+                <div className="bg-white p-3 rounded-xl border"><p className="text-xl font-bold">{sources.reduce((a,s)=>a+s.pub,0)}</p><p className="text-xs text-slate-500">Publiées</p></div>
+                <div className="bg-white p-3 rounded-xl border"><p className="text-xl font-bold">{sources.reduce((a,s)=>a+s.dup,0)}</p><p className="text-xs text-slate-500">Doublons fusionnés</p></div>
+                <div className="bg-white p-3 rounded-xl border"><p className="text-xl font-bold">{JOBS.filter(j=>j.status==='Expirée').length}</p><p className="text-xs text-slate-500">Offres expirées</p></div>
+                <div className="bg-white p-3 rounded-xl border"><p className="text-xl font-bold">{sources.filter(s=>s.err).length}</p><p className="text-xs text-slate-500">Sources en alerte</p></div>
+              </div>
+              <div className="bg-white p-5 rounded-xl border space-y-2 text-xs">
+                <h2 className="font-bold text-sm">Sources officielles & erreurs isolées</h2>
+                {sources.map(s => (
+                  <div key={s.id} className="p-3 rounded-lg border flex flex-wrap justify-between gap-2">
+                    <div><strong>{s.name}</strong> (toutes les {s.freq} min) • Dernière : {s.last}{s.err && <p className="text-rose-700 mt-0.5">{s.err}</p>}</div>
+                    <Badge tone={s.status === 'Synchronisée avec succès' ? 'emerald' : s.status === 'Erreur temporaire' ? 'amber' : 'rose'}>{s.status}</Badge>
+                  </div>
+                ))}
+              </div>
+              <div className="grid md:grid-cols-2 gap-4 text-xs">
+                <div className="bg-white p-5 rounded-xl border space-y-2">
+                  <h2 className="font-bold text-sm">Journal des synchronisations</h2>
+                  {logs.map(l => <div key={l.id} className="p-2 rounded bg-slate-50 border"><strong>[{l.lvl}] {l.src} ({l.time}) :</strong> {l.msg}</div>)}
+                </div>
+                <div className="bg-white p-5 rounded-xl border space-y-2">
+                  <h2 className="font-bold text-sm">Signalements utilisateurs ({reports.length})</h2>
+                  {reports.length === 0 ? <p className="text-slate-500">Aucun signalement soumis dans cette session.</p> : reports.map(r => <div key={r.id} className="p-2 rounded border"><strong>{r.title}</strong> — {r.reason} {r.note}</div>)}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 12. VIE PRIVÉE */}
+          {tab === 'privacy' && (
+            <div className="space-y-4 max-w-4xl text-sm">
+              <h1 className="text-2xl font-bold">Protection des données & Confidentialité</h1>
+              <div className="bg-white p-5 rounded-xl border space-y-3">
+                <p className="text-slate-700 text-xs">Aucun partage de votre CV sans action explicite • Aucune collecte privée inutile • Stockage 100 % local dans ce prototype.</p>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <button onClick={() => { const b = new Blob([JSON.stringify({ profile, apps, consents }, null, 2)], { type: 'application/json' }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = 'careerflow_donnees.json'; a.click(); notify('Export JSON téléchargé.'); }} className="px-3 py-2 border rounded-lg cursor-pointer">Télécharger mes données (.json)</button>
+                  <button disabled={!profile.cv} onClick={() => { patchCV(null); notify('CV supprimé.'); }} className="px-3 py-2 border rounded-lg cursor-pointer disabled:opacity-40">Supprimer mon CV</button>
+                  <button onClick={() => { localStorage.clear(); setProfiles(PROFILES); setApps(INIT_APPS); notify('Compte local réinitialisé.'); }} className="px-3 py-2 bg-rose-600 text-white rounded-lg cursor-pointer">Supprimer compte / Réinitialiser</button>
+                </div>
+              </div>
+              <div className="bg-white p-5 rounded-xl border space-y-2 text-xs">
+                <h2 className="font-bold text-sm">Historique des consentements</h2>
+                {consents.map(c => <div key={c.id} className="p-2.5 rounded bg-slate-50 border flex justify-between"><span>{c.action}</span><Badge tone={c.ok ? 'emerald' : 'neutral'}>{c.ok ? 'Accordé' : 'Révoqué'} • {c.at}</Badge></div>)}
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* MODAUX */}
+      {loginModal && (
+        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl p-5 max-w-md w-full space-y-3">
+            <div className="flex justify-between items-center"><h2 className="font-bold">Se connecter (5 profils simulés)</h2><button onClick={() => setLoginModal(false)} className="cursor-pointer">✕</button></div>
+            {profiles.map(p => (
+              <button key={p.id} onClick={() => { setActivePid(p.id); setEmailPrefs(ep => ({ ...ep, addr: p.email })); setLoginModal(false); notify('Connecté : ' + p.name); }} className={`w-full text-left p-3 rounded-xl border text-xs cursor-pointer ${p.id === activePid ? 'border-[#0F1E3A] bg-slate-50' : ''}`}>
+                <p className="font-bold text-sm">{p.name}</p><p className="text-slate-600">{p.headline}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {compareModal && (
+        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl p-5 max-w-4xl w-full space-y-4">
+            <div className="flex justify-between items-center"><h2 className="font-bold">Comparateur d’offres</h2><button onClick={() => setCompareModal(false)} className="cursor-pointer">✕</button></div>
+            <div className="grid sm:grid-cols-3 gap-3 text-xs">
+              {JOBS.filter(j => compare.includes(j.id)).map(j => { const jm = matchOffer(profile, j); return (
+                <div key={j.id} className="p-4 rounded-xl border space-y-1.5">
+                  <p className="font-bold text-sm">{j.title}</p><p>{j.company} • {j.city}</p>
+                  <p><strong>Compatibilité :</strong> {jm.score} %</p>
+                  <p><strong>Screening :</strong> {jm.screening !== null ? jm.screening + ' %' : 'Données insuff.'}</p>
+                  <p><strong>Salaire :</strong> {j.salary || 'Non précisé'}</p>
+                  <p><strong>Manquantes :</strong> {jm.miss.join(', ') || 'Aucune'}</p>
+                  <button onClick={() => { setCompareModal(false); setSelOfferId(j.id); setTab('detail'); }} className="w-full mt-2 py-1.5 bg-[#0F1E3A] text-white rounded cursor-pointer">Ouvrir</button>
+                </div>
+              ); })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {hideTarget && (
+        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl p-5 max-w-md w-full space-y-3 text-sm">
+            <h2 className="font-bold">Masquer « {hideTarget.title} »</h2>
+            <select className="w-full border rounded-lg p-2" value={hideReason} onChange={e => setHideReason(e.target.value)}>{HIDE_REASONS.map(r => <option key={r}>{r}</option>)}</select>
+            <div className="flex justify-end gap-2"><button onClick={() => setHideTarget(null)} className="px-3 py-1.5 border rounded cursor-pointer">Annuler</button><button onClick={() => { setHidden(h => [...h, hideTarget.id]); notify(`Masquée (${hideReason}).`); setHideTarget(null); }} className="px-3 py-1.5 bg-[#0F1E3A] text-white rounded cursor-pointer">Confirmer</button></div>
+          </div>
+        </div>
+      )}
+
+      {reportTarget && (
+        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl p-5 max-w-md w-full space-y-3 text-sm">
+            <h2 className="font-bold">Signaler un problème</h2>
+            <select className="w-full border rounded-lg p-2" value={reportReason} onChange={e => setReportReason(e.target.value)}>{REPORT_REASONS.map(r => <option key={r}>{r}</option>)}</select>
+            <textarea className="w-full border rounded-lg p-2" rows={3} placeholder="Commentaire..." value={reportNote} onChange={e => setReportNote(e.target.value)} />
+            <div className="flex justify-end gap-2"><button onClick={() => setReportTarget(null)} className="px-3 py-1.5 border rounded cursor-pointer">Annuler</button><button onClick={() => { setReports(rs => [{ id: 'r-' + Date.now(), title: reportTarget.title, reason: reportReason, note: reportNote }, ...rs]); setReportNote(''); setReportTarget(null); notify('Signalement enregistré.'); }} className="px-3 py-1.5 bg-[#0F1E3A] text-white rounded cursor-pointer">Envoyer</button></div>
+          </div>
+        </div>
+      )}
+
+      {applyStep > 0 && (
+        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl p-6 max-w-lg w-full space-y-4 text-sm">
+            <div className="flex justify-between items-center"><h2 className="font-bold text-lg">Postuler — {offer.company}</h2><button onClick={() => setApplyStep(0)} className="cursor-pointer">✕</button></div>
+            {applyStep < 10 ? (
+              <>
+                <p className="text-xs text-slate-500">Étape {applyStep} / 9</p>
+                {applyStep === 1 && <div className="space-y-2"><p className="font-semibold">1. Sélectionner le CV :</p><label className="flex gap-2 p-2 border rounded cursor-pointer"><input type="radio" checked={applyCvMode==='adapted'} onChange={()=>setApplyCvMode('adapted')} /> CV adapté à l’offre</label><label className="flex gap-2 p-2 border rounded cursor-pointer"><input type="radio" checked={applyCvMode==='original'} onChange={()=>setApplyCvMode('original')} /> CV original ({profile.cv?.fileName || 'Aucun'})</label></div>}
+                {applyStep === 2 && <p><strong>2. Vérifier le CV :</strong> Relisez vos expériences et chiffres réels.</p>}
+                {applyStep === 3 && <p><strong>3. Vérifier la lettre de motivation :</strong> Assurez-vous qu’elle correspond au poste.</p>}
+                {applyStep === 4 && <p><strong>4. Préparer l’e-mail :</strong> Préparez votre message d’accompagnement si demandé.</p>}
+                {applyStep === 5 && <p><strong>5. Vérifier les infos clés :</strong> {offer.contract} • {offer.realLoc} • Début {profile.q.startDate}.</p>}
+                {applyStep === 6 && <p className="break-all"><strong>6. Lien officiel :</strong> {offer.url}</p>}
+                {applyStep === 7 && <p><strong>7. Suivi Kanban :</strong> Ajout automatique à l’étape « Prête à envoyer ».</p>}
+                {applyStep === 8 && <label className="block"><strong>8. Date de relance :</strong><input type="date" className="w-full border rounded p-2 mt-1" value={applyFollowUp} onChange={e => setApplyFollowUp(e.target.value)} /></label>}
+                {applyStep === 9 && <p><strong>9. Prêt à ouvrir la page officielle</strong> dans un nouvel onglet.</p>}
+                <div className="flex justify-between pt-2 border-t">
+                  <button disabled={applyStep===1} onClick={() => setApplyStep(applyStep - 1)} className="px-3 py-1.5 border rounded cursor-pointer disabled:opacity-40">Précédent</button>
+                  <button onClick={() => { if (applyStep === 9) upsertApp({ status: 'Prête à envoyer', followUpDate: applyFollowUp }); setApplyStep(applyStep + 1); }} className="px-4 py-1.5 bg-[#0F1E3A] text-white rounded cursor-pointer">{applyStep === 9 ? 'Finaliser' : 'Suivant'}</button>
+                </div>
+              </>
+            ) : (
+              <div className="space-y-3">
+                <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 font-semibold text-emerald-900">Votre candidature est prête.</div>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <a href={offer.url} target="_blank" rel="noreferrer" className="px-4 py-2 bg-[#0F1E3A] text-white rounded-lg">Ouvrir la page officielle ↗</a>
+                  <button onClick={() => { upsertApp({ status: 'Envoyée', appliedAt: new Date().toISOString().slice(0, 10), followUpDate: applyFollowUp, nextAction: `Relancer le ${applyFollowUp}` }); setApplyStep(0); notify('Marquée comme envoyée.'); }} className="px-3 py-2 bg-emerald-600 text-white rounded-lg cursor-pointer">Marquer comme envoyée</button>
+                  <button onClick={() => setApplyStep(0)} className="px-3 py-2 border rounded-lg cursor-pointer">Voir ma checklist</button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {selApp && (
+        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl p-5 max-w-md w-full space-y-3 text-xs">
+            <div className="flex justify-between items-center"><h2 className="font-bold text-sm">{selApp.company} — {selApp.roleTitle}</h2><button onClick={() => setSelApp(null)} className="cursor-pointer">✕</button></div>
+            <label className="block">Date de relance<input type="date" className="w-full border rounded p-2 mt-1" value={selApp.followUpDate || ''} onChange={e => { const u = { ...selApp, followUpDate: e.target.value }; setSelApp(u); setApps(as => as.map(x => x.id === u.id ? u : x)); }} /></label>
+            <label className="block">Prochaine action<input className="w-full border rounded p-2 mt-1" value={selApp.nextAction} onChange={e => { const u = { ...selApp, nextAction: e.target.value }; setSelApp(u); setApps(as => as.map(x => x.id === u.id ? u : x)); }} /></label>
+            <label className="block">Notes<textarea rows={3} className="w-full border rounded p-2 mt-1" value={selApp.notes} onChange={e => { const u = { ...selApp, notes: e.target.value }; setSelApp(u); setApps(as => as.map(x => x.id === u.id ? u : x)); }} /></label>
+          </div>
+        </div>
+      )}
+
+      {emailPreviewOpen && (
+        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl p-5 max-w-lg w-full space-y-3 text-xs">
+            <h2 className="font-bold text-sm">Aperçu avant envoi simulé</h2>
+            <div className="p-3 rounded-lg bg-slate-50 border space-y-1">
+              <p><strong>À :</strong> {emailPrefs.addr}</p>
+              <p><strong>Objet :</strong> [CareerFlow] Résumé {emailPrefs.freq.toLowerCase()} — Offres ≥ {emailPrefs.minScore} %</p>
+              <p className="pt-2 border-t">Bonjour, voici vos offres recommandées (NorthStar Commerce 89 %, Lumia Cloud 86 %). Désabonnement en 1 clic dans Alertes.</p>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setEmailPreviewOpen(false)} className="px-3 py-1.5 border rounded cursor-pointer">Annuler</button>
+              <button onClick={() => { setEmails(es => [{ id: 'e-' + Date.now(), to: emailPrefs.addr, subject: `[CareerFlow] Résumé ${emailPrefs.freq} (simulé)`, preview: `Offres ≥ ${emailPrefs.minScore}%`, date: 'Maintenant' }, ...es]); setEmailPreviewOpen(false); notify('E-mail simulé ajouté à l’historique.'); }} className="px-3 py-1.5 bg-[#0F1E3A] text-white rounded cursor-pointer">Confirmer l’envoi simulé</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {toast && <div role="status" className="fixed bottom-4 right-4 z-50 bg-[#0F1E3A] text-white text-xs px-4 py-3 rounded-xl shadow-lg">{toast}</div>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+```
